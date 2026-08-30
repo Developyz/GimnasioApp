@@ -14,6 +14,20 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.1-SNAPSHOT)
 
+### 30/08/2026 — Registrar pago: el botón salía como "Registra..."
+Plan + Monto + Meses + Método + el botón, todos en una sola fila, no
+entraban en los 700px de la ventana — el botón era el que terminaba
+achicándose, con "..." en vez del texto completo. Se acortó el texto de
+"Registrar pago" a "Registrar" (pedido explícito) y se ensanchó la
+ventana de 700 a 780px para que sobre margen de verdad.
+
+### 30/08/2026 — Menú lateral: el texto desaparecía al pasar el mouse por el ítem activo
+Bug de CSS: `.nav-boton:hover` pintaba el texto de amarillo (pensado para
+los ítems inactivos) y le ganaba en especificidad al texto oscuro de
+`.nav-boton-activo` — resultado, texto amarillo sobre fondo amarillo,
+invisible, justo al pasar el mouse por la pantalla en la que ya estás
+parado. Se fijó el texto oscuro también para el estado activo+hover.
+
 ### 30/08/2026 — Reportes: Excel/PDF/copia de seguridad en filas de lista (Propuesta B)
 Antes "Exportar clientes a Excel" y "Exportar a PDF" compartían fila con el
 título "Reportes", y "Copia de seguridad" quedaba en su propio bloque más
