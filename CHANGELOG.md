@@ -14,6 +14,16 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.1-SNAPSHOT)
 
+### 30/08/2026 — Ventana principal: deja de "maximizar" y ocupa el área visible a mano
+El fix anterior (declarar la ventana principal como "dueña" de los diálogos
+con initOwner) redujo el saltito al abrir "Nuevo cliente" u otros diálogos,
+pero no lo sacó del todo — confirmado probando con `mvn clean javafx:run`.
+Como siguiente paso ya previsto, se dejó de usar `setMaximized(true)` (el
+estado que Windows recalcula al cambiar el foco a una ventana hija) y en su
+lugar la ventana ocupa directamente el área visible de la pantalla
+(`Screen.getPrimary().getVisualBounds()`) — se ve igual, pero sin pasar por
+ese estado. **Falta confirmar en Windows si esto lo resuelve.**
+
 ### 30/08/2026 — Acciones por fila en Clientes + columna "Estado del cliente"
 Los botones "Actualizar datos" y "Registrar pago" dejaron de vivir en una
 columna fija al costado de la tabla de Clientes (deshabilitada la mayor
