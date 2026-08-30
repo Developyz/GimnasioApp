@@ -1,0 +1,31 @@
+# Registro de mejoras
+
+Este archivo anota cada mejora interna del sistema (fecha + qué cambió y
+por qué), sin importar si todavía salió o no a un gimnasio real.
+
+No reemplaza las reglas de versionado del `README.md`: el número de
+`pom.xml` y las etiquetas (`git tag`) siguen subiendo **solo** cuando se
+le entrega un instalador nuevo a un cliente real. Este archivo es el
+historial de todo lo demás — el trabajo entre una entrega y la siguiente.
+
+Los commits de cada mejora tienen el detalle técnico completo
+(`git log`); acá va un resumen en criollo de qué cambió, pensado para
+repasar rápido qué se hizo sin tener que leer diffs.
+
+## Sin publicar (versión de trabajo actual: 2.1-SNAPSHOT)
+
+### 30/08/2026 — Acciones por fila en Clientes + columna "Estado del cliente"
+Los botones "Actualizar datos" y "Registrar pago" dejaron de vivir en una
+columna fija al costado de la tabla de Clientes (deshabilitada la mayor
+parte del tiempo, sin selección) y pasaron a botones directos en cada
+fila, en una columna "Acciones" — un clic sobre la fila que corresponde,
+sin tener que seleccionarla antes. Se agregó también una columna "Estado
+del cliente" en la tabla. "Ver ficha" y "Eliminar cliente" se quedan
+donde ya estaban: el menú de clic derecho de la fila.
+
+### 30/08/2026 — Exportar a Excel se mueve de Clientes a Reportes
+El botón "Exportar a Excel" salió de la pantalla de Clientes (donde
+cualquier empleado podía tocarlo) y pasó a la pantalla de Reportes,
+junto al resto de las exportaciones — porque el listado incluye datos
+personales de todos los socios (C.I., teléfono, email), y eso solo
+tiene sentido detrás de la contraseña del dueño.
