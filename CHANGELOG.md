@@ -14,6 +14,13 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.1-SNAPSHOT)
 
+### 30/08/2026 — El número del spinner "Meses" quedaba tapado
+En "Registrar pago" y "Nuevo cliente" el Spinner de Meses era demasiado
+angosto (75px) para el cuadro de texto más las flechitas de subir/bajar
+con el padding que usan los campos de la app — el número quedaba pegado
+al borde. Se ensanchó a 95px en las dos pantallas; no cambia el rango
+(sigue de 1 a 24 meses).
+
 ### 30/08/2026 — Ventana principal: deja de "maximizar" y ocupa el área visible a mano
 El fix anterior (declarar la ventana principal como "dueña" de los diálogos
 con initOwner) redujo el saltito al abrir "Nuevo cliente" u otros diálogos,
