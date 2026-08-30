@@ -14,6 +14,17 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.1-SNAPSHOT)
 
+### 30/08/2026 — Reportes: Excel/PDF/copia de seguridad en filas de lista (Propuesta B)
+Antes "Exportar clientes a Excel" y "Exportar a PDF" compartían fila con el
+título "Reportes", y "Copia de seguridad" quedaba en su propio bloque más
+abajo, sin explicar qué trae cada exportación. Las tres pasan a ser filas
+de una lista, cada una con etiqueta (EXCEL / PDF / COPIA DE SEGURIDAD),
+título y una línea de descripción, con el botón a la derecha — se eligió
+entre dos bocetos (reportes-boceto.html) y quedó la de filas de lista, no
+la de tarjetas cuadradas. El aviso de que "Restaurar" no se puede deshacer
+ahora también se ve en la pantalla, no solo en el diálogo de confirmación.
+No cambia ningún comportamiento, solo el acomodo visual.
+
 ### 30/08/2026 — El número del spinner "Meses" quedaba tapado
 En "Registrar pago" y "Nuevo cliente" el Spinner de Meses era demasiado
 angosto (75px) para el cuadro de texto más las flechitas de subir/bajar
