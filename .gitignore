@@ -28,3 +28,7 @@ instalador/
 # Archivos que quedan al usar la app en pruebas (exportar Excel/PDF)
 reporte-mensual.pdf
 socios.xlsx
+
+# Carpeta duplicada que quedó fuera de lugar (lo mismo ya vive, protegido,
+# en herramientas-dueno/) — igual la excluyo por las dudas.
+importante/
