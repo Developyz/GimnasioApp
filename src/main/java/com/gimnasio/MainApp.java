@@ -6,9 +6,11 @@ import com.gimnasio.servicio.LicenciaServicio;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 /**
@@ -44,8 +46,23 @@ public class MainApp extends Application {
         stagePrincipal.setScene(escena);
         stagePrincipal.setMinWidth(900);
         stagePrincipal.setMinHeight(600);
-        stagePrincipal.centerOnScreen();
-        stagePrincipal.setMaximized(true);
+
+        // Antes: stagePrincipal.setMaximized(true). Se cambió (30/08/2026,
+        // segundo intento contra el "saltito") porque el estado "maximizado"
+        // nativo de Windows es justamente lo que Windows recalcula cada vez
+        // que el foco pasa a una ventana hija (ver VentanaPrincipal) — con
+        // initOwner puesto, el salto fue menos notorio pero no desapareció.
+        // Ocupar directamente el área visible de la pantalla (sin pasar por
+        // "maximizado") se ve idéntico para quien usa el programa, pero
+        // evita ese recálculo por completo porque Windows nunca entra en
+        // ese estado. Si el instalador se llega a probar en una compu con
+        // más de un monitor, revisar que Screen.getPrimary() siga siendo
+        // el monitor correcto.
+        Rectangle2D areaVisible = Screen.getPrimary().getVisualBounds();
+        stagePrincipal.setX(areaVisible.getMinX());
+        stagePrincipal.setY(areaVisible.getMinY());
+        stagePrincipal.setWidth(areaVisible.getWidth());
+        stagePrincipal.setHeight(areaVisible.getHeight());
         stagePrincipal.show();
     }
 
