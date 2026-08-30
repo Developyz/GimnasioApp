@@ -58,10 +58,11 @@
         <Label text="Historial de pagos" styleClass="subtitulo-pantalla"/>
         <TableView fx:id="tablaPagos" prefHeight="240">
             <columns>
-                <TableColumn fx:id="colFechaPago" text="Fecha de pago" prefWidth="140"/>
+                <TableColumn fx:id="colFechaPago" text="Fecha de pago" prefWidth="120"/>
+                <TableColumn fx:id="colPlan" text="Plan" prefWidth="170"/>
                 <TableColumn fx:id="colMonto" text="Monto" prefWidth="110"/>
-                <TableColumn fx:id="colVencimiento" text="Vencimiento" prefWidth="140"/>
-                <TableColumn fx:id="colMetodo" text="Método" prefWidth="140"/>
+                <TableColumn fx:id="colVencimiento" text="Vencimiento" prefWidth="120"/>
+                <TableColumn fx:id="colMetodo" text="Método" prefWidth="120"/>
             </columns>
         </TableView>
 

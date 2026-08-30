@@ -49,12 +49,18 @@ public class RegistrarPagoController {
 
     @FXML private TableView<Pago> tablaPagos;
     @FXML private TableColumn<Pago, String> colFechaPago;
+    @FXML private TableColumn<Pago, String> colPlan;
     @FXML private TableColumn<Pago, String> colMonto;
     @FXML private TableColumn<Pago, String> colVencimiento;
     @FXML private TableColumn<Pago, String> colMetodo;
 
     private final SocioServicio socioServicio = new SocioServicio();
     private int socioId;
+    // Nombre de cada plan por id, para mostrar en el historial con qué plan
+    // se hizo cada pago sin tener que ir a buscarlo a la base de nuevo por
+    // cada fila (ver colPlan más abajo). Se arma una vez, con los mismos
+    // planes que ya se cargan para el combo de arriba.
+    private java.util.Map<Integer, String> nombresDePlanes = java.util.Map.of();
 
     @FXML
     public void initialize() {
@@ -62,6 +68,8 @@ public class RegistrarPagoController {
         cbMetodoPago.setValue("Efectivo");
 
         colFechaPago.setCellValueFactory(d -> new SimpleStringProperty(Fechas.formatear(d.getValue().getFechaPago())));
+        colPlan.setCellValueFactory(d -> new SimpleStringProperty(
+                nombresDePlanes.getOrDefault(d.getValue().getPlanId(), "—")));
         colMonto.setCellValueFactory(d -> new SimpleStringProperty(Moneda.formatear(d.getValue().getMonto())));
         colVencimiento.setCellValueFactory(d -> new SimpleStringProperty(Fechas.formatear(d.getValue().getFechaVencimiento())));
         colMetodo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMetodoPago()));
@@ -98,7 +106,10 @@ public class RegistrarPagoController {
         });
 
         try {
-            cbPlan.setItems(FXCollections.observableArrayList(socioServicio.listarPlanes()));
+            List<Plan> planes = socioServicio.listarPlanes();
+            cbPlan.setItems(FXCollections.observableArrayList(planes));
+            nombresDePlanes = planes.stream()
+                    .collect(java.util.stream.Collectors.toMap(Plan::getId, Plan::getNombre));
         } catch (SQLException e) {
             mostrarError("No se pudieron cargar los planes: " + e.getMessage());
         }

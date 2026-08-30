@@ -49,10 +49,11 @@
         <Label text="Doble clic o clic derecho sobre un pago para corregirlo." styleClass="ayuda"/>
         <TableView fx:id="tablaPagos" prefHeight="260">
             <columns>
-                <TableColumn fx:id="colFechaPago" text="Fecha de pago" prefWidth="140"/>
+                <TableColumn fx:id="colFechaPago" text="Fecha de pago" prefWidth="120"/>
+                <TableColumn fx:id="colPlan" text="Plan" prefWidth="170"/>
                 <TableColumn fx:id="colMonto" text="Monto" prefWidth="110"/>
-                <TableColumn fx:id="colVencimiento" text="Vencimiento" prefWidth="140"/>
-                <TableColumn fx:id="colMetodo" text="Método" prefWidth="140"/>
+                <TableColumn fx:id="colVencimiento" text="Vencimiento" prefWidth="120"/>
+                <TableColumn fx:id="colMetodo" text="Método" prefWidth="120"/>
             </columns>
         </TableView>
 

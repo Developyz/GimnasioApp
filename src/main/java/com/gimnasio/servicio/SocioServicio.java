@@ -103,6 +103,14 @@ public class SocioServicio {
      * meses que cubre este pago) a la fecha de hoy. La cantidad de meses la
      * elige quien carga el pago —no se adivina a partir del monto— para no
      * calcular mal cuando hay un descuento o un monto que no es exacto.
+     *
+     * El plan elegido acá pasa a ser el plan "actual" del socio (se guarda
+     * en socios.plan_id), sea el mismo que ya tenía o uno distinto — así,
+     * si un cliente cambia de plan al renovar, el cambio queda reflejado en
+     * el listado de Clientes y no se queda pegado al plan viejo (bug
+     * detectado 30/08/2026). El pago en sí también guarda con qué plan se
+     * hizo (pagos.plan_id), para que el historial no pierda ese dato aunque
+     * el socio cambie de plan más adelante.
      */
     public Pago registrarPago(int socioId, int planId, BigDecimal monto, String metodoPago, int meses)
             throws SQLException {
@@ -115,8 +123,10 @@ public class SocioServicio {
         LocalDate fechaPago = LocalDate.now();
         LocalDate fechaVencimiento = fechaPago.plusDays((long) plan.getDuracionDias() * meses);
 
-        Pago pago = new Pago(socioId, fechaPago, monto, fechaVencimiento, metodoPago);
-        return pagoDAO.registrar(pago);
+        Pago pago = new Pago(socioId, fechaPago, monto, fechaVencimiento, metodoPago, planId);
+        Pago registrado = pagoDAO.registrar(pago);
+        socioDAO.actualizarPlan(socioId, planId);
+        return registrado;
     }
 
     public Optional<Socio> obtenerSocio(int id) throws SQLException {

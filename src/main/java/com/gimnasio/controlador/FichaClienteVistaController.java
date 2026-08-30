@@ -37,15 +37,21 @@ public class FichaClienteVistaController {
 
     @FXML private TableView<Pago> tablaPagos;
     @FXML private TableColumn<Pago, String> colFechaPago;
+    @FXML private TableColumn<Pago, String> colPlan;
     @FXML private TableColumn<Pago, String> colMonto;
     @FXML private TableColumn<Pago, String> colVencimiento;
     @FXML private TableColumn<Pago, String> colMetodo;
 
     private final SocioServicio socioServicio = new SocioServicio();
+    // Ver el mismo campo en RegistrarPagoController: nombre de cada plan
+    // por id, para la columna Plan del historial.
+    private java.util.Map<Integer, String> nombresDePlanes = java.util.Map.of();
 
     @FXML
     public void initialize() {
         colFechaPago.setCellValueFactory(d -> new SimpleStringProperty(Fechas.formatear(d.getValue().getFechaPago())));
+        colPlan.setCellValueFactory(d -> new SimpleStringProperty(
+                nombresDePlanes.getOrDefault(d.getValue().getPlanId(), "—")));
         colMonto.setCellValueFactory(d -> new SimpleStringProperty(Moneda.formatear(d.getValue().getMonto())));
         colVencimiento.setCellValueFactory(d -> new SimpleStringProperty(Fechas.formatear(d.getValue().getFechaVencimiento())));
         colMetodo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMetodoPago()));
@@ -64,7 +70,11 @@ public class FichaClienteVistaController {
                 lblFechaAlta.setText(Fechas.formatear(socio.getFechaAlta()));
                 lblEstado.setText(socio.getEstado());
                 try {
-                    socioServicio.listarPlanes().stream()
+                    List<com.gimnasio.modelo.Plan> planes = socioServicio.listarPlanes();
+                    nombresDePlanes = planes.stream()
+                            .collect(java.util.stream.Collectors.toMap(
+                                    com.gimnasio.modelo.Plan::getId, com.gimnasio.modelo.Plan::getNombre));
+                    planes.stream()
                             .filter(p -> p.getId() == socio.getPlanId())
                             .findFirst()
                             .ifPresentOrElse(

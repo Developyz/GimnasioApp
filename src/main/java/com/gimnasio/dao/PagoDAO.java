@@ -18,8 +18,8 @@ import java.util.Optional;
 public class PagoDAO {
 
     public Pago registrar(Pago pago) throws SQLException {
-        String sql = "INSERT INTO pagos (socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago) "
-                + "VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO pagos (socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection con = ConexionDB.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, pago.getSocioId());
@@ -27,6 +27,7 @@ public class PagoDAO {
             ps.setBigDecimal(3, pago.getMonto());
             ps.setString(4, pago.getFechaVencimiento().toString());
             ps.setString(5, pago.getMetodoPago());
+            ps.setInt(6, pago.getPlanId());
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
@@ -53,7 +54,7 @@ public class PagoDAO {
     }
 
     public List<Pago> listarPorSocio(int socioId) throws SQLException {
-        String sql = "SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago "
+        String sql = "SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id "
                 + "FROM pagos WHERE socio_id = ? ORDER BY fecha_pago DESC";
         List<Pago> pagos = new ArrayList<>();
         try (Connection con = ConexionDB.obtenerConexion();
@@ -70,7 +71,7 @@ public class PagoDAO {
 
     /** El pago más reciente de cada socio: es el que define el próximo vencimiento. */
     public Optional<Pago> obtenerUltimoPago(int socioId) throws SQLException {
-        String sql = "SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago "
+        String sql = "SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id "
                 + "FROM pagos WHERE socio_id = ? ORDER BY fecha_vencimiento DESC LIMIT 1";
         try (Connection con = ConexionDB.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -93,8 +94,8 @@ public class PagoDAO {
         // SQLite no tiene "DISTINCT ON" (es de PostgreSQL); se resuelve con
         // una función de ventana que numera los pagos de cada socio del más
         // reciente al más viejo, y nos quedamos solo con el número 1.
-        String sql = "SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago FROM ("
-                + "  SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago,"
+        String sql = "SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id FROM ("
+                + "  SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id,"
                 + "         ROW_NUMBER() OVER (PARTITION BY socio_id ORDER BY fecha_vencimiento DESC) AS orden"
                 + "  FROM pagos"
                 + ") WHERE orden = 1";
@@ -131,6 +132,7 @@ public class PagoDAO {
         pago.setMonto(rs.getBigDecimal("monto"));
         pago.setFechaVencimiento(java.time.LocalDate.parse(rs.getString("fecha_vencimiento")));
         pago.setMetodoPago(rs.getString("metodo_pago"));
+        pago.setPlanId(rs.getInt("plan_id"));
         return pago;
     }
 }

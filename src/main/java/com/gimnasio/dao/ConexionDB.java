@@ -90,6 +90,12 @@ public final class ConexionDB {
                     + "id INTEGER PRIMARY KEY CHECK (id = 1), "
                     + "hash VARCHAR(64) NOT NULL, "
                     + "sal VARCHAR(32) NOT NULL)");
+
+            // 30/08/2026: pagos no tenía plan_id (el plan bajo el que se hizo
+            // ESE pago puntual) — una base creada antes de este cambio no
+            // pasa de nuevo por schema.sql, así que la columna se agrega acá.
+            // "ADD COLUMN IF NOT EXISTS" evita el error si ya se corrió antes.
+            st.execute("ALTER TABLE pagos ADD COLUMN IF NOT EXISTS plan_id INTEGER REFERENCES planes(id)");
         }
     }
 

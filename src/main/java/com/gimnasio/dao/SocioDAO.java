@@ -91,6 +91,23 @@ public class SocioDAO {
         }
     }
 
+    /**
+     * Actualiza solo el plan del socio (sin tocar el resto de sus datos) —
+     * la usa SocioServicio.registrarPago() para que el plan elegido al
+     * cobrar una cuota quede como el plan "actual" del socio, aunque sea
+     * distinto al que tenía antes (ver también pagos.plan_id, que guarda el
+     * plan de cada pago puntual, no el actual).
+     */
+    public void actualizarPlan(int socioId, int planId) throws SQLException {
+        String sql = "UPDATE socios SET plan_id = ? WHERE id = ?";
+        try (Connection con = ConexionDB.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, planId);
+            ps.setInt(2, socioId);
+            ps.executeUpdate();
+        }
+    }
+
     /** Borra al socio y, por la relación en cascada, también su historial de pagos. */
     public void eliminar(int id) throws SQLException {
         String sql = "DELETE FROM socios WHERE id = ?";

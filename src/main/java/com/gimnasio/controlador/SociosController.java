@@ -252,7 +252,7 @@ public class SociosController {
             FichaClienteVistaController controlador = loader.getController();
             controlador.inicializarCon(socioId);
 
-            Stage ventana = crearVentanaModal("Ficha de cliente", vista, 620, 640);
+            Stage ventana = crearVentanaModal("Ficha de cliente", vista, 760, 640);
             ventana.showAndWait();
         } catch (Exception e) {
             mostrarError("No se pudo abrir la ficha del cliente: " + e.getMessage());

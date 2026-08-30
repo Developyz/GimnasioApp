@@ -21,13 +21,18 @@ CREATE TABLE IF NOT EXISTS socios (
     estado       VARCHAR(20) NOT NULL DEFAULT 'activo'
 );
 
+-- plan_id: el plan bajo el que se hizo ESTE pago puntual (no necesariamente
+-- el plan actual del socio, si después cambió) — así el historial no pierde
+-- de vista con qué plan se cobró cada cuota, aunque el socio cambie de plan
+-- más adelante. Puede quedar NULL en pagos viejos de antes de este campo.
 CREATE TABLE IF NOT EXISTS pagos (
     id                 INTEGER PRIMARY KEY AUTOINCREMENT,
     socio_id           INTEGER NOT NULL REFERENCES socios(id) ON DELETE CASCADE,
     fecha_pago         TEXT NOT NULL DEFAULT (CURRENT_DATE),
     monto              NUMERIC(10, 2) NOT NULL,
     fecha_vencimiento  TEXT NOT NULL,
-    metodo_pago        VARCHAR(30)
+    metodo_pago        VARCHAR(30),
+    plan_id            INTEGER REFERENCES planes(id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_pagos_socio_id ON pagos(socio_id);
