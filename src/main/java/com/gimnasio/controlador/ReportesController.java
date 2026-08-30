@@ -1,6 +1,5 @@
 package com.gimnasio.controlador;
 
-import com.gimnasio.modelo.Moneda;
 import com.gimnasio.servicio.ExportacionServicio;
 import com.gimnasio.servicio.ReporteServicio;
 import com.gimnasio.servicio.RespaldoServicio;
@@ -8,7 +7,7 @@ import com.gimnasio.servicio.SocioServicio;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -18,12 +17,17 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.YearMonth;
 
+/**
+ * 31/08/2026: esta pantalla ya no muestra tarjetas de números (ingresos,
+ * clientes activos/inactivos) — esos se mudaron al Panel de control, que
+ * ahora concentra todos los números del sistema. Reportes queda solo con
+ * exportar/informes/copia de seguridad. Los datos de ingresos y clientes
+ * siguen calculándose acá en initialize() porque el PDF de "Reporte
+ * mensual" los sigue necesitando.
+ */
 public class ReportesController {
 
-    @FXML private Label lblIngresosActual;
-    @FXML private Label lblIngresosAnterior;
-    @FXML private Label lblActivos;
-    @FXML private Label lblInactivos;
+    @FXML private VBox raiz;
 
     private final ReporteServicio reporteServicio = new ReporteServicio();
     private final ExportacionServicio exportacionServicio = new ExportacionServicio();
@@ -45,11 +49,6 @@ public class ReportesController {
             ingresosMesAnterior = reporteServicio.ingresosDelMes(mesActual.minusMonths(1));
             sociosActivos = reporteServicio.contarSociosActivos();
             sociosInactivos = reporteServicio.contarSociosInactivos();
-
-            lblIngresosActual.setText(Moneda.formatear(ingresosMesActual));
-            lblIngresosAnterior.setText(Moneda.formatear(ingresosMesAnterior));
-            lblActivos.setText(String.valueOf(sociosActivos));
-            lblInactivos.setText(String.valueOf(sociosInactivos));
         } catch (SQLException e) {
             mostrarError("No se pudieron cargar los reportes: " + e.getMessage());
         }
@@ -62,7 +61,7 @@ public class ReportesController {
         selector.setInitialFileName("reporte-mensual.pdf");
         selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF (*.pdf)", "*.pdf"));
 
-        File destino = selector.showSaveDialog(lblIngresosActual.getScene().getWindow());
+        File destino = selector.showSaveDialog(raiz.getScene().getWindow());
         if (destino == null) {
             return;
         }
@@ -90,7 +89,7 @@ public class ReportesController {
         selector.setInitialFileName("clientes.xlsx");
         selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel (*.xlsx)", "*.xlsx"));
 
-        File destino = selector.showSaveDialog(lblIngresosActual.getScene().getWindow());
+        File destino = selector.showSaveDialog(raiz.getScene().getWindow());
         if (destino == null) {
             return;
         }
@@ -110,7 +109,7 @@ public class ReportesController {
         selector.setInitialFileName("gimnasio-backup-" + LocalDate.now() + ".db");
         selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Base de datos (*.db)", "*.db"));
 
-        File destino = selector.showSaveDialog(lblIngresosActual.getScene().getWindow());
+        File destino = selector.showSaveDialog(raiz.getScene().getWindow());
         if (destino == null) {
             return;
         }
@@ -131,7 +130,7 @@ public class ReportesController {
         selector.setTitle("Elegir archivo de copia de seguridad");
         selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Base de datos (*.db)", "*.db"));
 
-        File origen = selector.showOpenDialog(lblIngresosActual.getScene().getWindow());
+        File origen = selector.showOpenDialog(raiz.getScene().getWindow());
         if (origen == null) {
             return;
         }

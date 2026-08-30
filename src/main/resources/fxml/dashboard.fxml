@@ -4,7 +4,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx"
@@ -17,20 +17,41 @@
 
     <Label text="Panel de control" styleClass="titulo-pantalla"/>
 
-    <HBox spacing="16">
+    <!-- 31/08/2026: todos los números y estadísticas del sistema se
+         concentran acá (antes "Ingresos mes anterior" y "Clientes
+         inactivos" vivían en Reportes, repitiendo además "Clientes
+         activos" en las dos pantallas) — Reportes queda solo como la
+         sección de exportar/informes/copia de seguridad. FlowPane en vez
+         de HBox para que las tarjetas pasen solas a una segunda fila si
+         la ventana no es lo bastante ancha para las cinco juntas, en vez
+         de recortarse. Ver boceto panel-reportes-boceto.html, Propuesta A. -->
+    <FlowPane hgap="16" vgap="16">
         <VBox styleClass="tarjeta" spacing="4">
             <Label text="Clientes activos" styleClass="tarjeta-etiqueta"/>
             <Label fx:id="lblSociosActivos" text="—" styleClass="tarjeta-numero"/>
         </VBox>
         <VBox styleClass="tarjeta" spacing="4">
+            <Label text="Clientes inactivos" styleClass="tarjeta-etiqueta"/>
+            <Label fx:id="lblSociosInactivos" text="—" styleClass="tarjeta-numero"/>
+        </VBox>
+        <VBox styleClass="tarjeta" spacing="4">
             <Label text="Cuotas por vencer (7 días)" styleClass="tarjeta-etiqueta"/>
             <Label fx:id="lblPorVencer" text="—" styleClass="tarjeta-numero"/>
         </VBox>
-        <VBox styleClass="tarjeta" spacing="4">
-            <Label text="Ingresos del mes" styleClass="tarjeta-etiqueta"/>
-            <Label fx:id="lblIngresosMes" text="—" styleClass="tarjeta-numero"/>
+        <!-- Mes anterior a la izquierda, mes actual a la derecha (se leen
+             en el orden en que pasa el tiempo), pero distinguibles entre
+             sí — ver .tarjeta-mes-anterior / .tarjeta-mes-actual en
+             app.css: la de mes anterior se apaga, la de mes actual se
+             resalta. -->
+        <VBox styleClass="tarjeta, tarjeta-mes-anterior" spacing="4">
+            <Label text="Ingresos mes anterior" styleClass="tarjeta-etiqueta"/>
+            <Label fx:id="lblIngresosMesAnterior" text="—" styleClass="tarjeta-numero"/>
         </VBox>
-    </HBox>
+        <VBox styleClass="tarjeta, tarjeta-mes-actual" spacing="4">
+            <Label text="Ingresos mes actual" styleClass="tarjeta-etiqueta"/>
+            <Label fx:id="lblIngresosMesActual" text="—" styleClass="tarjeta-numero"/>
+        </VBox>
+    </FlowPane>
 
     <Label text="Próximos vencimientos" styleClass="subtitulo-pantalla"/>
     <TableView fx:id="tablaProximos" VBox.vgrow="ALWAYS">

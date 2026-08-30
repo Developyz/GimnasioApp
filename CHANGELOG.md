@@ -14,6 +14,27 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
 
+### 31/08/2026 — Reportes se achica a solo exportar/respaldo; Panel de control junta todos los números
+Reportes tenía tarjetas con Ingresos mes actual/anterior y Clientes
+activos/inactivos, y Panel de control tenía las suyas propias (Clientes
+activos otra vez, Cuotas por vencer, Ingresos del mes) — el mismo dato
+("Clientes activos") repetido en dos pantallas, y las cifras de plata
+partidas entre las dos. Ahora Reportes queda solo con la lista de
+Excel/PDF/copia de seguridad (ese cálculo de ingresos/activos/inactivos
+se sigue haciendo ahí porque el PDF de "Reporte mensual" lo necesita,
+solo que ya no se muestra como tarjetas). Panel de control pasa a tener
+las cinco cifras sin repetir ninguna: Clientes activos, Clientes
+inactivos, Cuotas por vencer, Ingresos mes anterior e Ingresos mes
+actual. Las tarjetas de ingresos van una al lado de la otra en el orden
+en que pasa el tiempo (anterior a la izquierda, actual a la derecha),
+pero para que no se lean como gemelas la de mes anterior se apaga (borde
+punteado, número gris) y la de mes actual se resalta (borde y sombra
+amarilla). De paso la fila de tarjetas pasa de HBox a FlowPane para que
+se acomoden en una segunda fila si la ventana no es lo bastante ancha,
+en vez de recortarse. Bocetos y las dos propuestas evaluadas (se eligió
+la Propuesta A) en `panel-reportes-boceto.html`.
+
+
 ### 31/08/2026 — Bug crítico: el programa no abría más (crash al iniciar)
 Al correr el programa por primera vez después del fix de "cambiar de plan"
 (entrada anterior), tiraba un crash apenas arrancaba. Eran dos bugs

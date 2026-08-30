@@ -22,8 +22,10 @@ import java.util.stream.Collectors;
 public class DashboardController {
 
     @FXML private Label lblSociosActivos;
+    @FXML private Label lblSociosInactivos;
     @FXML private Label lblPorVencer;
-    @FXML private Label lblIngresosMes;
+    @FXML private Label lblIngresosMesAnterior;
+    @FXML private Label lblIngresosMesActual;
 
     @FXML private TableView<SocioConEstado> tablaProximos;
     @FXML private TableColumn<SocioConEstado, String> colNombre;
@@ -60,6 +62,7 @@ public class DashboardController {
                     .count();
 
             lblSociosActivos.setText(String.valueOf(activos));
+            lblSociosInactivos.setText(String.valueOf(reporteServicio.contarSociosInactivos()));
             lblPorVencer.setText(String.valueOf(porVencer));
             // Se saca la clase antes de decidir si hace falta ponerla de nuevo,
             // para no ir acumulándola si cargarDatos() se llega a llamar
@@ -68,7 +71,14 @@ public class DashboardController {
             if (porVencer > 0) {
                 lblPorVencer.getStyleClass().add("texto-alerta-por-vencer");
             }
-            lblIngresosMes.setText(Moneda.formatear(reporteServicio.ingresosDelMes(YearMonth.now())));
+
+            // 31/08/2026: "Ingresos mes anterior" se muda acá desde Reportes
+            // (junto con "Clientes inactivos" arriba), así el Panel de
+            // control concentra todos los números del sistema y Reportes
+            // queda solo con exportar/informes/copia de seguridad.
+            YearMonth mesActual = YearMonth.now();
+            lblIngresosMesActual.setText(Moneda.formatear(reporteServicio.ingresosDelMes(mesActual)));
+            lblIngresosMesAnterior.setText(Moneda.formatear(reporteServicio.ingresosDelMes(mesActual.minusMonths(1))));
 
             List<SocioConEstado> proximos = todos.stream()
                     .filter(s -> s.getEstado() == EstadoCuota.POR_VENCER || s.getEstado() == EstadoCuota.VENCIDO)

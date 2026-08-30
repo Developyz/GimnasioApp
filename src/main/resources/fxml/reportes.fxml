@@ -3,11 +3,10 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx"
+<VBox fx:id="raiz" xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.gimnasio.controlador.ReportesController"
       spacing="20" styleClass="pantalla">
@@ -17,40 +16,15 @@
 
     <Label text="Reportes" styleClass="titulo-pantalla"/>
 
-    <HBox spacing="16">
-        <VBox styleClass="tarjeta" spacing="4">
-            <Label text="Ingresos mes actual" styleClass="tarjeta-etiqueta"/>
-            <Label fx:id="lblIngresosActual" text="—" styleClass="tarjeta-numero"/>
-        </VBox>
-        <VBox styleClass="tarjeta" spacing="4">
-            <Label text="Ingresos mes anterior" styleClass="tarjeta-etiqueta"/>
-            <Label fx:id="lblIngresosAnterior" text="—" styleClass="tarjeta-numero"/>
-        </VBox>
-    </HBox>
+    <!-- 31/08/2026: las tarjetas de ingresos y de clientes activos/inactivos
+         que estaban acá se mudaron al Panel de control, que ahora
+         concentra todos los números del sistema (ver DashboardController).
+         Reportes queda solo con exportar, informes y copia de seguridad.
+         Los datos siguen calculándose acá igual que antes (initialize()),
+         porque "Reporte mensual" en PDF todavía los necesita — lo único
+         que cambió es que ya no se muestran también como tarjetas en esta
+         pantalla. Ver boceto panel-reportes-boceto.html, Propuesta A. -->
 
-    <HBox spacing="16">
-        <VBox styleClass="tarjeta" spacing="4">
-            <Label text="Clientes activos" styleClass="tarjeta-etiqueta"/>
-            <Label fx:id="lblActivos" text="—" styleClass="tarjeta-numero"/>
-        </VBox>
-        <VBox styleClass="tarjeta" spacing="4">
-            <Label text="Clientes inactivos" styleClass="tarjeta-etiqueta"/>
-            <Label fx:id="lblInactivos" text="—" styleClass="tarjeta-numero"/>
-        </VBox>
-    </HBox>
-
-    <Separator/>
-
-    <!-- Propuesta B (30/08/2026): las tres acciones (Excel, PDF, copia de
-         seguridad) dejaban de compartir fila con el título "Reportes" y de
-         amontonarse como botones sueltos, y pasan a ser filas de una lista,
-         cada una con una etiqueta chica que dice de qué es (EXCEL / PDF /
-         COPIA DE SEGURIDAD), un título, una descripción de una línea de qué
-         incluye, y el botón a la derecha — no cambia ningún comportamiento,
-         solo el acomodo visual (ver boceto reportes-boceto.html, "Propuesta
-         2"). El aviso de que "Restaurar" no se puede deshacer, antes solo
-         visible en el diálogo de confirmación, ahora también queda a la
-         vista en la pantalla. -->
     <Label text="Exportar, informes y respaldo" styleClass="subtitulo-pantalla"/>
 
     <VBox styleClass="lista-acciones">
