@@ -119,8 +119,17 @@
     -fx-font-weight: bold;
 }
 
+/* Bug (30/08/2026): al pasar el mouse sobre el ítem de menú que ya está
+   activo (la pantalla en la que estás parado), el texto quedaba invisible
+   — .nav-boton:hover pone el texto en amarillo (para el resto de los
+   ítems, sobre fondo oscuro) y como no tiene menos especificidad que
+   .nav-boton-activo (fondo/texto propios), ese amarillo le ganaba al
+   texto oscuro de .nav-boton-activo. Resultado: texto amarillo sobre
+   fondo amarillo, invisible. Se soluciona fijando acá el mismo texto
+   oscuro que ya usa .nav-boton-activo. */
 .nav-boton-activo:hover {
     -fx-background-color: -amarillo-acento;
+    -fx-text-fill: -superficie-base;
 }
 
 .pantalla {
