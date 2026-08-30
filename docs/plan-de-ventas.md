@@ -14,10 +14,10 @@ Esto ya está anotado en el plan de diseño del proyecto, lo repito acá porque 
 
 - [x] **Respaldo de datos.** ✅ Hecho. La pantalla de Reportes ahora tiene botones de "Hacer copia de seguridad" y "Restaurar copia de seguridad": copian/reemplazan el archivo único de la base (a donde el usuario elija — pendrive, carpeta de la nube, etc.), con confirmación antes de restaurar para evitar pérdidas accidentales.
 - [ ] **Probarlo en una computadora realmente limpia** (sin Java, NetBeans, ni nada instalado de antes) — para confirmar que el instalador funciona solo, tal como le va a llegar al dueño real.
-- [ ] **Definir cómo le llegan las actualizaciones** si más adelante corregís un bug o agregás algo — aunque sea informalmente ("te aviso y te paso el instalador nuevo").
+- [x] **Definir cómo le llegan las actualizaciones.** ✅ Hecho (30/08/2026). El instalador ahora tiene un `winUpgradeUuid` fijo (ver README → "Cómo actualizar una instalación existente"): corrés el instalador nuevo directo sobre la instalación vieja, sin desinstalar nada, y Windows lo reconoce como una actualización del mismo programa. La base de datos y la licencia no se tocan (viven aparte, en `%APPDATA%`), así que no hace falta ningún paso de backup/restore para esto.
 - [ ] **Tener claro qué pasa si algo falla** — qué le vas a decir si pierde datos, si el programa no abre un día, etc. No hace falta un contrato formal para un primer cliente de confianza, pero sí tenerlo pensado antes de que te pregunten.
 
-Ya quedan solo puntos no técnicos por cerrar: probar en una compu limpia y definir los dos temas de "letra chica" (actualizaciones y qué pasa si algo falla).
+Ya queda solo un punto técnico (probar en una compu limpia) y uno no técnico ("letra chica" de qué pasa si algo falla) por cerrar.
 
 ## Cómo armar la primera conversación
 

@@ -94,6 +94,12 @@ en GitHub). Flujo simple, pensado para un solo desarrollador:
   La siguiente entrega (aunque sea un fix chico) sería `v1.1`, la que
   le sigue `v1.2`, etc. — no hace falta un esquema más elaborado que
   ese mientras el sistema se venda a un cliente a la vez.
+- **Junto con cada tag, subir también `version.instalador` en `pom.xml`**
+  (ej. para el tag `v1.1`, `version.instalador` pasa a `1.1.0`) — es la
+  versión que ve Windows en el instalador, separada de `<version>` porque
+  esa cambia seguido durante el desarrollo. Ver "Cómo actualizar una
+  instalación existente" más abajo para por qué importa que las dos
+  cosas suban juntas.
 - **Qué nunca se commitea** (ya cubierto por `.gitignore`, pero para
   tenerlo claro): `target/` (se regenera solo con `mvn clean package`),
   `instalador/` (los instaladores de terceros que se bajan a mano en
@@ -102,6 +108,36 @@ en GitHub). Flujo simple, pensado para un solo desarrollador:
   — quien tenga esa clave puede generar licencias válidas para
   cualquier computadora, así que jamás debe llegar a un repositorio,
   ni siquiera uno privado.
+
+## Cómo actualizar una instalación existente
+
+Cuando se corrige un bug o se agrega algo y hay que llevarle un
+instalador nuevo a un cliente que ya tiene el programa instalado:
+
+1. Subir `version.instalador` en `pom.xml` (ver arriba) y armar el tag
+   correspondiente.
+2. Generar el instalador nuevo (`mvn clean package`) y pasarlo con un
+   pendrive, como siempre.
+3. Correrlo en la computadora del cliente **sin desinstalar nada
+   antes** — gracias al `winUpgradeUuid` fijo del `pom.xml`, Windows
+   reconoce que es una actualización del mismo programa y reemplaza la
+   versión vieja solo.
+
+**No hace falta tocar la base de datos para nada de esto.** `gimnasio.db`
+y `licencia.lic` viven en la carpeta de datos de Windows del usuario
+(`%APPDATA%\GimnasioApp\`, ver `ConexionDB.java`), separada por completo
+de la carpeta donde se instala el programa — el instalador nunca la toca,
+así que los clientes, pagos y la licencia quedan tal cual estaban después
+de actualizar. El botón de "Hacer copia de seguridad" es para otra cosa
+(protegerse de que falle la computadora), no un paso necesario de este
+flujo — aunque nunca está de más hacer una antes, por las dudas.
+
+Única salvedad: si el fix necesita cambiar la estructura de la base
+(una columna o tabla nueva), `db/schema.sql` no alcanza — ese archivo
+solo corre en una base vacía. Hay que agregar la migración a mano en
+`ConexionDB.asegurarTablasNuevas()` (ya hay un ejemplo ahí, la tabla
+`credencial_dueno`), si no la base vieja del cliente se queda con la
+estructura anterior.
 
 ## Notas
 
