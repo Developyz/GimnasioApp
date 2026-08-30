@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.ResultSet;
 import java.sql.Statement;
 
 /**
@@ -90,13 +91,37 @@ public final class ConexionDB {
                     + "id INTEGER PRIMARY KEY CHECK (id = 1), "
                     + "hash VARCHAR(64) NOT NULL, "
                     + "sal VARCHAR(32) NOT NULL)");
-
-            // 30/08/2026: pagos no tenía plan_id (el plan bajo el que se hizo
-            // ESE pago puntual) — una base creada antes de este cambio no
-            // pasa de nuevo por schema.sql, así que la columna se agrega acá.
-            // "ADD COLUMN IF NOT EXISTS" evita el error si ya se corrió antes.
-            st.execute("ALTER TABLE pagos ADD COLUMN IF NOT EXISTS plan_id INTEGER REFERENCES planes(id)");
         }
+
+        // 30/08/2026: pagos no tenía plan_id (el plan bajo el que se hizo
+        // ESE pago puntual) — una base creada antes de este cambio no pasa
+        // de nuevo por schema.sql, así que la columna se agrega acá.
+        //
+        // OJO (31/08/2026): a diferencia de CREATE TABLE/INDEX, el ALTER
+        // TABLE de SQLite NO admite "ADD COLUMN IF NOT EXISTS" (esa
+        // cláusula es de Postgres/MySQL, no de SQLite) — usarla tiraba un
+        // error de sintaxis SQL en cada conexión contra una base ya
+        // existente, y ESE era el motivo real del crash al abrir el
+        // programa. Ahora se pregunta primero, con PRAGMA table_info, si
+        // la columna ya existe, y solo se agrega si falta.
+        if (!columnaExiste(con, "pagos", "plan_id")) {
+            try (Statement st = con.createStatement()) {
+                st.execute("ALTER TABLE pagos ADD COLUMN plan_id INTEGER REFERENCES planes(id)");
+            }
+        }
+    }
+
+    /** Ve si una columna ya existe en una tabla, para migraciones idempotentes tipo ALTER TABLE. */
+    private static boolean columnaExiste(Connection con, String tabla, String columna) throws SQLException {
+        try (Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery("PRAGMA table_info(" + tabla + ")")) {
+            while (rs.next()) {
+                if (columna.equalsIgnoreCase(rs.getString("name"))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static String leerSchemaSql() {

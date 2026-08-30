@@ -14,6 +14,31 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
 
+### 31/08/2026 — Bug crítico: el programa no abría más (crash al iniciar)
+Al correr el programa por primera vez después del fix de "cambiar de plan"
+(entrada anterior), tiraba un crash apenas arrancaba. Eran dos bugs
+encadenados:
+
+1. La migración automática que agrega la columna `pagos.plan_id` en bases
+   que ya existían usaba `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, pero
+   SQLite no soporta esa cláusula en `ADD COLUMN` (existe en
+   Postgres/MySQL, no en SQLite) — daba un error de sintaxis SQL en
+   *cada* conexión a una base ya creada, y por lo tanto ninguna pantalla
+   que necesitara leer `pagos` podía funcionar. Se corrigió preguntando
+   antes con `PRAGMA table_info(pagos)` si la columna ya existe, y
+   agregándola solo si falta (`ConexionDB.asegurarTablasNuevas`).
+2. Ese error de base de datos, al intentar mostrarse en un cartel de
+   error, encontró un segundo bug: `Dialogos.aplicarDueno()` asocia todo
+   diálogo a la ventana principal como "dueña", pero no revisaba que esa
+   ventana ya tuviera una `Scene` asignada — algo que todavía no pasa si
+   el error ocurre mientras se carga la primerísima pantalla, antes de
+   que `MainApp` termine de armar la ventana. Eso tiraba una
+   `NullPointerException` que tapaba el error real de la base de datos
+   con un crash mucho más confuso. Ahora `aplicarDueno()` se salta la
+   asociación en ese caso puntual, así el cartel de error se alcanza a
+   mostrar igual.
+
+
 ### 30/08/2026 — Bug: cambiar de plan al cobrar no actualizaba el plan del cliente
 Si un cliente pasaba a otro plan eligiéndolo en el combo de "Registrar
 pago" (en vez de en "Actualizar datos"), el listado de Clientes seguía

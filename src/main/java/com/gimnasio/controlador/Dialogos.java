@@ -44,8 +44,17 @@ final class Dialogos {
      * temprano acá adentro de aplicarTema().
      */
     private static void aplicarDueno(Dialog<?> dialogo) {
-        if (VentanaPrincipal.obtener() != null) {
-            dialogo.initOwner(VentanaPrincipal.obtener());
+        // 31/08/2026: hace falta además que la ventana principal YA tenga
+        // una Scene asignada (initOwner lo exige por dentro). Normalmente
+        // la tiene, pero si algo falla muy temprano —por ejemplo un error
+        // de base de datos mientras se carga la primera pantalla, antes de
+        // que MainApp llegue a hacer setScene()— llamar a initOwner en ese
+        // momento tira una NullPointerException que tapa el error real. Acá
+        // se lo salta en ese caso puntual: el diálogo se muestra igual,
+        // simplemente sin quedar asociado como hijo de la ventana principal.
+        Stage principal = VentanaPrincipal.obtener();
+        if (principal != null && principal.getScene() != null) {
+            dialogo.initOwner(principal);
         }
     }
 
