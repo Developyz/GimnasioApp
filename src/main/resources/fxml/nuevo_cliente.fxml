@@ -65,7 +65,7 @@
             </VBox>
             <VBox spacing="4">
                 <Label text="Meses"/>
-                <Spinner fx:id="spMeses" prefWidth="75" editable="true"/>
+                <Spinner fx:id="spMeses" prefWidth="95" editable="true"/>
             </VBox>
             <VBox spacing="4">
                 <Label text="Método"/>
