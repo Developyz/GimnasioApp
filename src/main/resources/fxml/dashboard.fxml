@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.gimnasio.controlador.DashboardController"
+      spacing="20" styleClass="pantalla">
+    <padding>
+        <Insets top="24" right="24" bottom="24" left="24"/>
+    </padding>
+
+    <Label text="Dashboard" styleClass="titulo-pantalla"/>
+
+    <HBox spacing="16">
+        <VBox styleClass="tarjeta" spacing="4">
+            <Label text="Clientes activos" styleClass="tarjeta-etiqueta"/>
+            <Label fx:id="lblSociosActivos" text="—" styleClass="tarjeta-numero"/>
+        </VBox>
+        <VBox styleClass="tarjeta" spacing="4">
+            <Label text="Cuotas por vencer (7 días)" styleClass="tarjeta-etiqueta"/>
+            <Label fx:id="lblPorVencer" text="—" styleClass="tarjeta-numero"/>
+        </VBox>
+        <VBox styleClass="tarjeta" spacing="4">
+            <Label text="Ingresos del mes" styleClass="tarjeta-etiqueta"/>
+            <Label fx:id="lblIngresosMes" text="—" styleClass="tarjeta-numero"/>
+        </VBox>
+    </HBox>
+
+    <Label text="Próximos vencimientos" styleClass="subtitulo-pantalla"/>
+    <TableView fx:id="tablaProximos" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colNombre" text="Cliente" prefWidth="220"/>
+            <TableColumn fx:id="colPlan" text="Plan" prefWidth="220"/>
+            <TableColumn fx:id="colVencimiento" text="Vence" prefWidth="120"/>
+            <TableColumn fx:id="colEstado" text="Estado" prefWidth="140"/>
+        </columns>
+    </TableView>
+</VBox>

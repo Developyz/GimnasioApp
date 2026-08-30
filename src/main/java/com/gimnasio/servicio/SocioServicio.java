@@ -1,0 +1,147 @@
+package com.gimnasio.servicio;
+
+import com.gimnasio.dao.PagoDAO;
+import com.gimnasio.dao.PlanDAO;
+import com.gimnasio.dao.SocioDAO;
+import com.gimnasio.modelo.EstadoCuota;
+import com.gimnasio.modelo.Pago;
+import com.gimnasio.modelo.Plan;
+import com.gimnasio.modelo.Socio;
+import com.gimnasio.modelo.SocioConEstado;
+
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Reglas de negocio del sistema: acá vive el cálculo de estado de cuota
+ * y los flujos de alta de socio y registro de pago. Ni la Vista ni el
+ * DAO conocen esta lógica; solo la consultan a través de esta clase.
+ */
+public class SocioServicio {
+
+    /** A partir de cuántos días antes del vencimiento se considera "por vencer". */
+    private static final int DIAS_ALERTA_VENCIMIENTO = 7;
+
+    private final SocioDAO socioDAO = new SocioDAO();
+    private final PagoDAO pagoDAO = new PagoDAO();
+    private final PlanDAO planDAO = new PlanDAO();
+
+    /** Calcula el estado de una cuota a partir de su fecha de vencimiento. */
+    public EstadoCuota calcularEstado(LocalDate fechaVencimiento) {
+        if (fechaVencimiento == null) {
+            return EstadoCuota.SIN_PAGOS;
+        }
+        LocalDate hoy = LocalDate.now();
+        if (fechaVencimiento.isBefore(hoy)) {
+            return EstadoCuota.VENCIDO;
+        }
+        long diasParaVencer = ChronoUnit.DAYS.between(hoy, fechaVencimiento);
+        if (diasParaVencer <= DIAS_ALERTA_VENCIMIENTO) {
+            return EstadoCuota.POR_VENCER;
+        }
+        return EstadoCuota.AL_DIA;
+    }
+
+    /** Listado completo de socios con su plan, vencimiento y estado ya calculados. */
+    public List<SocioConEstado> listarSociosConEstado() throws SQLException {
+        List<Socio> socios = socioDAO.listarTodos();
+        return combinarConEstado(socios);
+    }
+
+    public List<SocioConEstado> buscarSociosConEstado(String textoBusqueda) throws SQLException {
+        List<Socio> socios = socioDAO.buscar(textoBusqueda);
+        return combinarConEstado(socios);
+    }
+
+    /** Igual que listarSociosConEstado(), pero solo trae a quienes están por vencer o vencidos. */
+    public List<SocioConEstado> listarAlertas() throws SQLException {
+        List<SocioConEstado> todos = listarSociosConEstado();
+        List<SocioConEstado> alertas = new ArrayList<>();
+        for (SocioConEstado sce : todos) {
+            if (sce.getEstado() == EstadoCuota.POR_VENCER || sce.getEstado() == EstadoCuota.VENCIDO) {
+                alertas.add(sce);
+            }
+        }
+        return alertas;
+    }
+
+    private List<SocioConEstado> combinarConEstado(List<Socio> socios) throws SQLException {
+        Map<Integer, Pago> ultimosPagos = pagoDAO.obtenerUltimosPagos();
+        List<Plan> planes = planDAO.listarTodos();
+
+        List<SocioConEstado> resultado = new ArrayList<>();
+        for (Socio socio : socios) {
+            Pago ultimoPago = ultimosPagos.get(socio.getId());
+            LocalDate vencimiento = ultimoPago != null ? ultimoPago.getFechaVencimiento() : null;
+            BigDecimal ultimoMonto = ultimoPago != null ? ultimoPago.getMonto() : null;
+            Plan plan = planes.stream()
+                    .filter(p -> p.getId() == socio.getPlanId())
+                    .findFirst()
+                    .orElse(null);
+            resultado.add(new SocioConEstado(socio, plan, vencimiento, ultimoMonto, calcularEstado(vencimiento)));
+        }
+        return resultado;
+    }
+
+    /** Da de alta a un socio nuevo junto con su primer pago, en un solo paso. */
+    public Socio registrarAltaConPrimerPago(Socio socio, BigDecimal monto, String metodoPago, int meses)
+            throws SQLException {
+        Socio creado = socioDAO.crear(socio);
+        registrarPago(creado.getId(), socio.getPlanId(), monto, metodoPago, meses);
+        return creado;
+    }
+
+    /**
+     * Registra un pago para un socio ya existente. El vencimiento nuevo se
+     * calcula sumando la duración del plan (multiplicada por la cantidad de
+     * meses que cubre este pago) a la fecha de hoy. La cantidad de meses la
+     * elige quien carga el pago —no se adivina a partir del monto— para no
+     * calcular mal cuando hay un descuento o un monto que no es exacto.
+     */
+    public Pago registrarPago(int socioId, int planId, BigDecimal monto, String metodoPago, int meses)
+            throws SQLException {
+        if (meses < 1) {
+            throw new IllegalArgumentException("La cantidad de meses tiene que ser al menos 1 (recibido: " + meses + ")");
+        }
+        Plan plan = planDAO.obtenerPorId(planId)
+                .orElseThrow(() -> new IllegalArgumentException("El plan indicado no existe (id=" + planId + ")"));
+
+        LocalDate fechaPago = LocalDate.now();
+        LocalDate fechaVencimiento = fechaPago.plusDays((long) plan.getDuracionDias() * meses);
+
+        Pago pago = new Pago(socioId, fechaPago, monto, fechaVencimiento, metodoPago);
+        return pagoDAO.registrar(pago);
+    }
+
+    public Optional<Socio> obtenerSocio(int id) throws SQLException {
+        return socioDAO.obtenerPorId(id);
+    }
+
+    public void actualizarSocio(Socio socio) throws SQLException {
+        socioDAO.actualizar(socio);
+    }
+
+    /** Elimina al socio y todo su historial de pagos. No se puede deshacer. */
+    public void eliminarSocio(int id) throws SQLException {
+        socioDAO.eliminar(id);
+    }
+
+    public List<Pago> historialDePagos(int socioId) throws SQLException {
+        return pagoDAO.listarPorSocio(socioId);
+    }
+
+    /** Corrige un pago ya cargado (ej. el dueño se equivocó al tipear el monto o la fecha). */
+    public void actualizarPago(Pago pago) throws SQLException {
+        pagoDAO.actualizar(pago);
+    }
+
+    public List<Plan> listarPlanes() throws SQLException {
+        return planDAO.listarTodos();
+    }
+}

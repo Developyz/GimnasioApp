@@ -1,0 +1,822 @@
+* {
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ============================================================
+   Paleta con nombre (looked-up colors de JavaFX).
+
+   Antes estos 35 tonos estaban repetidos como literales sueltos
+   por todo el archivo (118 apariciones en total) — un mismo color
+   "tenía" que copiarse a mano cada vez que hacía falta, sin nada
+   que garantizara que dos usos del mismo color siguieran coincidiendo
+   si alguno cambiaba. Este bloque no cambia ni un píxel de la app:
+   son los mismos valores exactos, ahora con un nombre. De acá en
+   más, para cambiar un color se toca acá, una sola vez.
+
+   (Los rgba(...) de los -fx-effect y los 4 colores de EstadoCuota.java
+   quedaron afuera de esta migración a propósito — ver auditoría.)
+
+   Escala de superficies (de más oscura a más clara), para no volver a
+   terminar con dos negros casi iguales sin darse cuenta: hasta hace poco
+   el fondo de los diálogos tenía su propio tono (#17171a) a un pelo de
+   distancia de -superficie-elevada (#1a1a1c) — probablemente arrancó
+   como el mismo valor y derivó con el tiempo. Se unificaron en uno solo.
+     -negro-puro        → superficie más oscura: nav, header de diálogo
+     -superficie-base    → fondo general de pantallas y ventana
+     -superficie-elevada → tarjetas, campos, tabla, diálogos, popups
+     -tabla-encabezado-fondo / -tabla-fila-alterna → variantes puntuales
+       de la tabla, no forman parte de esta escala general
+   ============================================================ */
+.root {
+    -amarillo-acento: #ffd400; /* acento principal de la marca */
+    -superficie-base: #0e0e10; /* fondo general de pantallas y ventana */
+    -borde-controles: #3a3a3a; /* borde de campos, botones y popups interactivos */
+    -borde-contenedores: #2a2a2a; /* borde de tarjetas/tablas/ventana; también fondo de botones secundarios */
+    -superficie-elevada: #1a1a1c; /* tarjetas, campos, tabla, diálogos, spinner, popup de combo */
+    -texto-campo: #f2f2f2; /* texto dentro de inputs y botones oscuros */
+    -texto-primario: #e5e5e5; /* texto general / labels */
+    -texto-secundario: #cfcfcf; /* flechas, íconos, texto de la barra de título */
+    -texto-atenuado: #b3b3b3; /* nav inactivo, encabezados de tabla del calendario */
+    -amarillo-hover-fondo: #2a2612; /* fondo tenue al pasar el mouse sobre filas/celdas */
+    -negro-puro: #000000; /* nav, header de diálogo, franja de mes/año del calendario */
+    -amarillo-hover: #e6bf00; /* botón primario al pasar el mouse */
+    -texto-tenue: #9a9a9a; /* etiquetas de tarjeta, subtítulo del encabezado de diálogo */
+    -texto-placeholder: #6b6b6b; /* prompt text, placeholder de tabla */
+    -amarillo-seleccion-fondo: #3a3210; /* fila de tabla seleccionada, día de calendario enfocado */
+    -amarillo-claro-hover: #fff2a8; /* texto de mes/año del calendario al pasar el mouse */
+    -amarillo-claro-texto: #ffe680; /* texto de la fila seleccionada en la tabla */
+    -rojo-alerta: #c62828; /* hover del botón cerrar; también la pill de "Vencido" (EstadoCuota) */
+    -verde-al-dia: #2e7d32; /* pill de estado "Al día" (EstadoCuota) */
+    -naranja-por-vencer: #f9a825; /* pill de estado "Por vencer" y el número del dashboard (EstadoCuota) */
+    -gris-sin-pagos: #616161; /* pill de estado "Sin pagos registrados" (EstadoCuota) */
+    -texto-ayuda: #8a8a8a; /* texto de ayuda chico */
+    -texto-deshabilitado: #5a5a5a; /* ítem de menú contextual deshabilitado */
+    -texto-mes-adyacente: #4a4a4a; /* día de mes previo/siguiente en el calendario */
+    -barra-titulo-boton-hover: #3f3f45; /* fondo hover de los botones de la barra de título */
+    -barra-titulo-fondo: #2b2b30;
+    -encabezado-icono-fondo: #2a2610; /* fondo del ícono del encabezado de diálogo */
+    -nav-borde: #262626;
+    -tabla-fila-borde: #242426;
+    -boton-hover-fondo: #242424; /* botones comunes (no primarios) al pasar el mouse */
+    -tabla-fila-hover: #242015;
+    -selector-rapido-mes-fondo: #1f1f22;
+    -menu-contextual-fondo: #1e1e21;
+    -nav-boton-hover-fondo: #1c1c1c;
+    -tabla-fila-alterna: #161618;
+    -tabla-encabezado-fondo: #141416;
+    -barra-titulo-borde: #1a1a1a; /* línea divisoria debajo de la barra de título */
+}
+
+
+.label {
+    -fx-text-fill: -texto-primario;
+}
+
+.shell {
+    -fx-background-color: -superficie-base;
+}
+
+.nav {
+    -fx-background-color: -negro-puro;
+    -fx-padding: 20 12 20 12;
+    -fx-border-color: transparent -nav-borde transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.nav-titulo {
+    -fx-text-fill: -amarillo-acento;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 18 4;
+}
+
+.nav-boton {
+    -fx-background-color: transparent;
+    -fx-text-fill: -texto-atenuado;
+    -fx-font-size: 14px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10 12 10 12;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.nav-boton:hover {
+    -fx-background-color: -nav-boton-hover-fondo;
+    -fx-text-fill: -amarillo-acento;
+}
+
+/* Anillo de foco para navegar el menú con Tab sin mouse — antes ningún
+   botón de toda la app tenía un estado de foco visible. */
+.nav-boton:focused {
+    -fx-border-color: -amarillo-acento;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+}
+
+.nav-boton-activo {
+    -fx-background-color: -amarillo-acento;
+    -fx-text-fill: -superficie-base;
+    -fx-font-weight: bold;
+}
+
+.nav-boton-activo:hover {
+    -fx-background-color: -amarillo-acento;
+}
+
+.pantalla {
+    -fx-background-color: -superficie-base;
+}
+
+.titulo-pantalla {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -amarillo-acento;
+}
+
+.subtitulo-pantalla {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -texto-campo;
+}
+
+.ayuda {
+    -fx-font-size: 12px;
+    -fx-text-fill: -texto-ayuda;
+}
+
+.tarjeta {
+    -fx-background-color: -superficie-elevada;
+    -fx-background-radius: 10;
+    -fx-border-color: -borde-contenedores;
+    -fx-border-radius: 10;
+    -fx-padding: 16 20 16 20;
+    -fx-effect: dropshadow(gaussian, rgba(255,212,0,0.10), 8, 0, 0, 2);
+    -fx-min-width: 200;
+}
+
+.tarjeta-etiqueta {
+    -fx-font-size: 12px;
+    -fx-text-fill: -texto-tenue;
+}
+
+.tarjeta-numero {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -amarillo-acento;
+}
+
+.boton-primario {
+    -fx-background-color: -amarillo-acento;
+    -fx-text-fill: -superficie-base;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.boton-primario:hover {
+    -fx-background-color: -amarillo-hover;
+}
+
+/* El fondo ya es amarillo, así que un borde amarillo de foco no se vería —
+   se usa un anillo oscuro en su lugar, del mismo tono que el texto del
+   botón, para que quede visible arriba del amarillo. */
+.boton-primario:focused {
+    -fx-border-color: -superficie-base;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
+}
+
+/* Ningún botón de la app tenía look de deshabilitado — sin esto, un botón
+   deshabilitado se ve exactamente igual que uno habilitado y nadie
+   entiende por qué no responde al clic. */
+.boton-primario:disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}
+
+/* Barra de título propia (reemplaza la nativa de Windows, que sale blanca) */
+.ventana-raiz {
+    -fx-background-color: -superficie-base;
+    -fx-border-color: -borde-contenedores;
+    -fx-border-width: 1;
+}
+
+.barra-titulo {
+    -fx-background-color: -barra-titulo-fondo;
+    -fx-border-color: transparent transparent -barra-titulo-borde transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.barra-titulo-texto {
+    -fx-text-fill: -amarillo-acento;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.barra-titulo-boton {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+    -fx-text-fill: -texto-secundario;
+    -fx-font-size: 12px;
+    -fx-min-width: 44px;
+    -fx-min-height: 36px;
+    -fx-cursor: hand;
+}
+
+.barra-titulo-boton:hover {
+    -fx-background-color: -barra-titulo-boton-hover;
+    -fx-text-fill: -amarillo-acento;
+}
+
+.barra-titulo-cerrar:hover {
+    -fx-background-color: -rojo-alerta;
+    -fx-text-fill: white;
+}
+
+/* Botones normales (no primarios): oscuros con borde sutil, no el gris claro por defecto */
+.button:not(.boton-primario):not(.nav-boton):not(.barra-titulo-boton) {
+    -fx-background-color: -superficie-elevada;
+    -fx-text-fill: -texto-primario;
+    -fx-border-color: -borde-controles;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+}
+
+.button:not(.boton-primario):not(.nav-boton):not(.barra-titulo-boton):hover {
+    -fx-background-color: -boton-hover-fondo;
+    -fx-border-color: -amarillo-acento;
+}
+
+.button:not(.boton-primario):not(.nav-boton):not(.barra-titulo-boton):focused {
+    -fx-border-color: -amarillo-acento;
+}
+
+.button:not(.boton-primario):not(.nav-boton):not(.barra-titulo-boton):disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}
+
+/* Badge de color para el estado de la cuota (al día / por vencer / vencido).
+   Los colores son semánticos y quedan iguales sobre fondo oscuro. */
+.pill-estado {
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10 4 10;
+    -fx-background-radius: 12;
+}
+
+/* Una clase por estado, en vez del color puesto a mano con setStyle() desde
+   CeldaEstado — así los 4 colores de EstadoCuota tienen un solo lugar de
+   verdad (acá) en vez de vivir duplicados como literales en el .java. */
+.pill-estado-al-dia {
+    -fx-background-color: -verde-al-dia;
+}
+
+.pill-estado-por-vencer {
+    -fx-background-color: -naranja-por-vencer;
+}
+
+.pill-estado-vencido {
+    -fx-background-color: -rojo-alerta;
+}
+
+.pill-estado-sin-pagos {
+    -fx-background-color: -gris-sin-pagos;
+}
+
+/* Número de "por vencer" en el dashboard: mismo naranja que su pill,
+   para que se lea como el mismo estado en las dos pantallas. */
+.texto-alerta-por-vencer {
+    -fx-text-fill: -naranja-por-vencer;
+}
+
+/* Campos de formulario (texto, combo, fecha) */
+.text-field,
+.combo-box,
+.date-picker,
+.text-area {
+    -fx-background-color: -superficie-elevada;
+    -fx-text-fill: -texto-campo;
+    -fx-prompt-text-fill: -texto-placeholder;
+    -fx-border-color: -borde-controles;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 6 10 6 10;
+}
+
+.text-field:focused,
+.combo-box:focused,
+.date-picker:focused {
+    -fx-border-color: -amarillo-acento;
+}
+
+.text-field:disabled,
+.combo-box:disabled,
+.date-picker:disabled,
+.text-area:disabled {
+    -fx-opacity: 0.45;
+}
+
+.combo-box .list-cell,
+.combo-box-popup .list-view {
+    -fx-background-color: -superficie-elevada;
+    -fx-text-fill: -texto-campo;
+}
+
+.combo-box-popup .list-view {
+    -fx-border-color: -borde-controles;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: -amarillo-hover-fondo;
+}
+
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: -amarillo-acento;
+    -fx-text-fill: -superficie-base;
+}
+
+.combo-box .arrow-button,
+.date-picker .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.combo-box .arrow,
+.date-picker .arrow {
+    -fx-background-color: -texto-secundario;
+}
+
+/* Spinner (ej. "Meses" al registrar un pago): el cuadro de texto de adentro
+   ya hereda el estilo oscuro de .text-field solo, acá se le da el mismo
+   look al marco y a las flechas de subir/bajar. */
+.spinner {
+    -fx-background-color: -superficie-elevada;
+    -fx-border-color: -borde-controles;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.spinner .increment-arrow-button,
+.spinner .decrement-arrow-button {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+.spinner .increment-arrow-button:hover,
+.spinner .decrement-arrow-button:hover {
+    -fx-background-color: -borde-contenedores;
+}
+
+.spinner .increment-arrow,
+.spinner .decrement-arrow {
+    -fx-background-color: -texto-secundario;
+}
+
+/* Popup del calendario del DatePicker (ej. "Fecha de ingreso"): por defecto
+   JavaFX lo pinta con su tema claro (el texto del mes/año quedaba casi
+   invisible sobre ese fondo) y además el mes y el año se dibujan cada uno
+   dentro de su propia "píldora" con borde, un estilo genérico que JavaFX
+   reutiliza del control Spinner. Acá se le saca esa píldora y se arma una
+   sola barra prolija, oscura y coherente con el resto de la app. */
+.date-picker-popup {
+    -fx-background-color: -superficie-elevada;
+    -fx-border-color: -borde-controles;
+    -fx-border-width: 1;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 16, 0, 0, 6);
+}
+
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: -negro-puro;
+    -fx-background-radius: 8 8 0 0;
+    -fx-padding: 10 14 10 14;
+    -fx-alignment: CENTER;
+}
+
+/* Saca el fondo/borde tipo "píldora" que JavaFX le pone por defecto a cada
+   spinner (el de mes y el de año), sin asumir a qué profundidad está: se
+   resetea TODO lo que cuelga del month-year-pane y después se repintan
+   puntualmente el texto y las flechas, para que se vea como una sola barra
+   en vez de dos cajitas separadas. */
+.date-picker-popup > .month-year-pane * {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+    -fx-border-insets: 0;
+}
+
+/* El nombre del mes y el año son clickeables: JavaFX ya trae de fábrica
+   que al hacer clic ahí se abra una grilla para elegir el mes o el año
+   directamente, sin tener que apretar las flechitas una por una. Se le
+   pone cursor de mano y un resalte al pasar el mouse para que se note. */
+.date-picker-popup > .month-year-pane .label {
+    -fx-text-fill: -amarillo-acento;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 6 0 6;
+    -fx-cursor: hand;
+}
+
+.date-picker-popup > .month-year-pane .label:hover {
+    -fx-text-fill: -amarillo-claro-hover;
+    -fx-underline: true;
+}
+
+.date-picker-popup > .month-year-pane .button {
+    -fx-background-radius: 4;
+    -fx-padding: 4 6 4 6;
+    -fx-cursor: hand;
+}
+
+.date-picker-popup > .month-year-pane .button:hover {
+    -fx-background-color: -borde-contenedores;
+}
+
+.date-picker-popup > .month-year-pane .left-arrow,
+.date-picker-popup > .month-year-pane .right-arrow {
+    -fx-background-color: -amarillo-acento;
+}
+
+.date-picker-popup > .calendar-grid {
+    -fx-background-color: -superficie-elevada;
+    -fx-padding: 8;
+    -fx-vgap: 2;
+    -fx-hgap: 2;
+}
+
+.date-picker-popup .day-name-cell {
+    -fx-text-fill: -texto-atenuado;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-alignment: CENTER;
+    -fx-padding: 4 0 6 0;
+}
+
+/* Columna de número de semana: se atenúa bastante para que no se confunda
+   con los días del mes (que son lo único que importa acá). */
+.date-picker-popup .week-number-cell {
+    -fx-text-fill: -borde-controles;
+    -fx-font-size: 10px;
+    -fx-border-color: transparent -borde-contenedores transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.date-picker-popup .day-cell {
+    -fx-text-fill: -texto-campo;
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-alignment: CENTER;
+}
+
+.date-picker-popup .day-cell:hover {
+    -fx-background-color: -amarillo-hover-fondo;
+    -fx-background-radius: 4;
+}
+
+.date-picker-popup .day-cell:focused {
+    -fx-background-color: -amarillo-seleccion-fondo;
+    -fx-background-radius: 4;
+}
+
+.date-picker-popup .day-cell.today {
+    -fx-border-color: -amarillo-acento;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+
+.date-picker-popup .day-cell.selected {
+    -fx-background-color: -amarillo-acento;
+    -fx-background-radius: 4;
+    -fx-text-fill: -superficie-base;
+    -fx-font-weight: bold;
+}
+
+.date-picker-popup .day-cell.previous-month,
+.date-picker-popup .day-cell.next-month,
+.date-picker-popup .day-cell.previous-month-day-cell,
+.date-picker-popup .day-cell.next-month-day-cell {
+    -fx-text-fill: -texto-mes-adyacente;
+}
+
+/* Vista de "elegir mes" o "elegir año" (aparece al hacer clic en el nombre
+   del mes o en el año): usa la misma grilla que los días pero con otro
+   contenido. Esto le da una base oscura y legible a esas celdas sin
+   depender del nombre exacto de clase que les ponga JavaFX por dentro —
+   las reglas de .day-cell de arriba son más específicas y siguen
+   ganando en la vista normal de días. */
+.date-picker-popup > .calendar-grid > * {
+    -fx-text-fill: -texto-campo;
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+
+.date-picker-popup > .calendar-grid > *:hover {
+    -fx-background-color: -amarillo-hover-fondo;
+}
+
+.date-picker-popup > .calendar-grid > *:selected,
+.date-picker-popup > .calendar-grid > .selected {
+    -fx-background-color: -amarillo-acento;
+    -fx-text-fill: -superficie-base;
+    -fx-font-weight: bold;
+}
+
+/* Selector rápido de mes/año: la ventanita que aparece al hacer clic sobre
+   el mes o el año arriba del calendario (armada a mano en CalendarioRapido,
+   ya que JavaFX no trae esto de fábrica). */
+.selector-rapido-fecha {
+    -fx-background-color: -superficie-elevada;
+    -fx-background-radius: 8;
+    -fx-border-color: -borde-controles;
+    -fx-border-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 12, 0, 0, 2);
+}
+
+.selector-rapido-anio {
+    -fx-text-fill: -amarillo-acento;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-min-width: 60;
+    -fx-alignment: center;
+}
+
+.selector-rapido-flecha {
+    -fx-background-color: transparent;
+    -fx-text-fill: -texto-secundario;
+    -fx-cursor: hand;
+    -fx-background-radius: 4;
+    -fx-padding: 2 8 2 8;
+}
+
+.selector-rapido-flecha:hover {
+    -fx-background-color: -borde-contenedores;
+    -fx-text-fill: -amarillo-acento;
+}
+
+.selector-rapido-mes {
+    -fx-background-color: -selector-rapido-mes-fondo;
+    -fx-text-fill: -texto-campo;
+    -fx-background-radius: 5;
+    -fx-cursor: hand;
+    -fx-padding: 6 10 6 10;
+}
+
+.selector-rapido-mes:hover {
+    -fx-background-color: -amarillo-acento;
+    -fx-text-fill: -superficie-base;
+    -fx-font-weight: bold;
+}
+
+.separator .line {
+    -fx-border-color: -borde-contenedores transparent transparent transparent;
+}
+
+/* ScrollPane (usada en varias pantallas de cliente): fondo oscuro sólido en
+   vez de transparente, para que no se vea un bloque claro cuando el
+   contenido no llena toda la ventana (se ve el fondo de la Scene, que por
+   defecto es blanco). */
+.scroll-pane,
+.scroll-pane .viewport,
+.scroll-pane > .corner {
+    -fx-background-color: -superficie-base;
+}
+
+/* Menú de clic derecho sobre campos de texto (Copiar/Pegar/etc.), que por
+   defecto sale blanco porque JavaFX no lo asocia a nuestros demás controles */
+.context-menu {
+    -fx-background-color: -menu-contextual-fondo;
+    -fx-border-color: -borde-controles;
+    -fx-border-width: 1;
+    -fx-padding: 4;
+}
+
+.context-menu .menu-item {
+    -fx-background-color: transparent;
+    -fx-padding: 6 14 6 14;
+}
+
+.context-menu .menu-item .label {
+    -fx-text-fill: -texto-primario;
+}
+
+.context-menu .menu-item:focused,
+.context-menu .menu-item:hover {
+    -fx-background-color: -amarillo-acento;
+}
+
+.context-menu .menu-item:focused .label,
+.context-menu .menu-item:hover .label {
+    -fx-text-fill: -superficie-base;
+}
+
+.context-menu .menu-item:disabled .label {
+    -fx-text-fill: -texto-deshabilitado;
+}
+
+.context-menu .separator .line {
+    -fx-border-color: -borde-controles transparent transparent transparent;
+}
+
+/* Diálogos (ej. "Editar pago"): son ventanas aparte y por defecto salen con
+   el tema claro de JavaFX aunque el resto de la app sea oscuro. Con la
+   hoja de estilos ya cargada en el diálogo, estas reglas + las de
+   .text-field/.combo-box/.date-picker/.spinner de más arriba alcanzan
+   para que todo el contenido combine con el resto de la app. */
+.dialogo-oscuro {
+    -fx-background-color: -superficie-elevada;
+}
+
+.dialogo-oscuro > .header-panel {
+    -fx-background-color: -negro-puro;
+    -fx-padding: 16 22 16 22;
+}
+
+.dialogo-oscuro > .header-panel .label {
+    -fx-text-fill: -amarillo-acento;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-wrap-text: true;
+}
+
+.dialogo-oscuro > .header-panel .graphic-container {
+    -fx-background-color: transparent;
+}
+
+.dialogo-oscuro > .content.label {
+    -fx-text-fill: -texto-primario;
+    -fx-padding: 14 22 0 22;
+}
+
+.dialogo-oscuro > .button-bar > .container {
+    -fx-background-color: transparent;
+    -fx-padding: 14 22 18 22;
+}
+
+/* Encabezado especial para diálogos de acceso (ej. "Acceso restringido"):
+   un ícono + título y explicación en dos niveles, en vez de la única
+   línea que arma JavaFX por defecto con headerText. La barra de título
+   de la ventana sigue siendo la nativa de Windows (no se toca); esto es
+   solo el contenido de adentro del diálogo. Los selectores repiten el
+   prefijo ".dialogo-oscuro > .header-panel" para empatar en especificidad
+   con la regla ".header-panel .label" de arriba y ganarle por venir
+   después en el archivo — si no, esa regla más genérica pisa el color y
+   el tamaño de letra que se definen acá. */
+.dialogo-oscuro > .header-panel .dialogo-encabezado {
+    -fx-spacing: 14;
+    -fx-alignment: TOP_LEFT;
+}
+
+.dialogo-encabezado-icono {
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-max-width: 34;
+    -fx-max-height: 34;
+    -fx-background-color: -encabezado-icono-fondo;
+    -fx-background-radius: 8;
+    -fx-alignment: CENTER;
+}
+
+.dialogo-oscuro > .header-panel .dialogo-encabezado-titulo {
+    -fx-text-fill: -amarillo-acento;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-wrap-text: true;
+}
+
+.dialogo-oscuro > .header-panel .dialogo-encabezado-subtitulo {
+    -fx-text-fill: -texto-tenue;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: normal;
+    -fx-wrap-text: true;
+}
+
+/* Etiqueta chica arriba de un campo (ej. "CONTRASEÑA"), en vez del label
+   al costado que usan los formularios comunes con GridPane. */
+.campo-etiqueta {
+    -fx-text-fill: -texto-atenuado;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+/* Brillo sutil al enfocar el campo de contraseña de estos diálogos de
+   acceso, además del borde amarillo que ya ponen las reglas de
+   .text-field:focused de más arriba (esa regla es general para toda la
+   app; esta es puntual, para no cambiarles el foco a los demás campos). */
+.campo-acceso:focused {
+    -fx-effect: dropshadow(gaussian, rgba(255,212,0,0.30), 6, 0, 0, 0);
+}
+
+/* El ID de equipo de DialogoLicencia: en monoespaciada para que los
+   caracteres se distingan bien uno de otro al transcribirlo a mano. */
+.campo-codigo-licencia {
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 13px;
+    -fx-letter-spacing: 1px;
+}
+
+.dialogo-oscuro .button {
+    -fx-background-color: -borde-contenedores;
+    -fx-text-fill: -texto-campo;
+    -fx-background-radius: 6;
+    -fx-padding: 7 18 7 18;
+    -fx-cursor: hand;
+}
+
+.dialogo-oscuro .button:hover {
+    -fx-background-color: -borde-controles;
+}
+
+.dialogo-oscuro .button:focused {
+    -fx-border-color: -amarillo-acento;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+}
+
+.dialogo-oscuro .button:disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}
+
+.dialogo-oscuro .button:default {
+    -fx-background-color: -amarillo-acento;
+    -fx-text-fill: -superficie-base;
+    -fx-font-weight: bold;
+}
+
+.dialogo-oscuro .button:default:hover {
+    -fx-background-color: -amarillo-hover;
+}
+
+/* El botón por defecto ya es amarillo — mismo caso que .boton-primario:
+   un borde amarillo de foco no se notaría, así que el anillo va oscuro. */
+.dialogo-oscuro .button:default:focused {
+    -fx-border-color: -superficie-base;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
+}
+
+/* Tablas: superficie oscura, encabezado en amarillo, filas legibles */
+.table-view {
+    -fx-background-color: -superficie-elevada;
+    -fx-background-radius: 8;
+    -fx-border-color: -borde-contenedores;
+    -fx-border-radius: 8;
+    -fx-padding: 0;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -tabla-encabezado-fondo;
+    -fx-background-radius: 8 8 0 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -borde-contenedores transparent;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -amarillo-acento;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.table-view .table-cell {
+    -fx-text-fill: -texto-primario;
+}
+
+.table-row-cell {
+    -fx-background-color: -superficie-elevada;
+    -fx-border-color: transparent transparent -tabla-fila-borde transparent;
+    -fx-table-cell-border-color: transparent;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: -tabla-fila-alterna;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: -tabla-fila-hover;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: -amarillo-seleccion-fondo;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: -amarillo-claro-texto;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: -texto-placeholder;
+}

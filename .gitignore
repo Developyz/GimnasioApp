@@ -1,0 +1,30 @@
+# Build de Maven (se regenera con "mvn clean package")
+target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+nbproject/private/
+
+# Base de datos y licencia local de pruebas (si llegaran a crearse acá
+# en vez de en la carpeta de datos del usuario)
+*.db
+*.lic
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# NUNCA subir la clave privada de licencias: quien la tenga puede
+# generar licencias válidas para cualquier computadora. Ver
+# herramientas-dueno/LEEME-LICENCIAS.md.
+herramientas-dueno/clave-privada-NO-COMPARTIR.pem
+
+# Instaladores de terceros descargados a mano (WiX, DB Browser for SQLite)
+# para armar el paquete .exe en esta compu — no son parte del código.
+instalador/
+
+# Archivos que quedan al usar la app en pruebas (exportar Excel/PDF)
+reporte-mensual.pdf
+socios.xlsx

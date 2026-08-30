@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fitToWidth="true" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.gimnasio.controlador.FichaClienteVistaController">
+    <VBox spacing="16" styleClass="pantalla">
+        <padding>
+            <Insets top="24" right="24" bottom="24" left="24"/>
+        </padding>
+
+        <Label fx:id="lblTitulo" text="Ficha de cliente" styleClass="titulo-pantalla"/>
+        <Label text="Solo lectura — para modificar algo, usá los botones del listado." styleClass="ayuda"/>
+
+        <GridPane hgap="12" vgap="10">
+            <columnConstraints>
+                <ColumnConstraints minWidth="110"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <Label text="Nombre" styleClass="ayuda" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <Label fx:id="lblNombre" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="Apellido" styleClass="ayuda" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <Label fx:id="lblApellido" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+            <Label text="C.I" styleClass="ayuda" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <Label fx:id="lblDni" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+            <Label text="Teléfono" styleClass="ayuda" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <Label fx:id="lblTelefono" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+            <Label text="Email" styleClass="ayuda" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <Label fx:id="lblEmail" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+            <Label text="Fecha de ingreso" styleClass="ayuda" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+            <Label fx:id="lblFechaAlta" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+            <Label text="Plan" styleClass="ayuda" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+            <Label fx:id="lblPlan" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+            <Label text="Estado" styleClass="ayuda" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+            <Label fx:id="lblEstado" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+        </GridPane>
+
+        <Separator/>
+
+        <Label text="Historial de pagos" styleClass="subtitulo-pantalla"/>
+        <TableView fx:id="tablaPagos" prefHeight="240">
+            <columns>
+                <TableColumn fx:id="colFechaPago" text="Fecha de pago" prefWidth="140"/>
+                <TableColumn fx:id="colMonto" text="Monto" prefWidth="110"/>
+                <TableColumn fx:id="colVencimiento" text="Vencimiento" prefWidth="140"/>
+                <TableColumn fx:id="colMetodo" text="Método" prefWidth="140"/>
+            </columns>
+        </TableView>
+
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <Button fx:id="btnCerrar" text="Cerrar" onAction="#cerrar"/>
+        </HBox>
+    </VBox>
+</ScrollPane>

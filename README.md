@@ -1,0 +1,80 @@
+# Sistema de Gestión de Gimnasio
+
+MVP de escritorio en Java (JavaFX) + SQLite para reemplazar el cuaderno de
+socios. Registro de socios, control de pagos y vencimientos, alertas y
+reportes básicos.
+
+## Requisitos
+
+- JDK 17 o superior.
+- Maven 3.8+.
+- Nada más — la base de datos es un solo archivo que la aplicación crea
+  sola la primera vez que se abre, no hay que instalar ningún motor de
+  base de datos aparte.
+
+## 1. Correr la aplicación
+
+```bash
+mvn clean javafx:run
+```
+
+Se abre la ventana principal con el menú lateral (Dashboard, Socios,
+Alertas, Reportes). La primera vez que se ejecuta, se crea el archivo
+`gimnasio.db` (con las tablas y dos planes de ejemplo) en la carpeta de
+datos del usuario:
+
+- Windows: `%APPDATA%\GimnasioApp\gimnasio.db`
+- Otros sistemas: `~/.gimnasio-app/gimnasio.db`
+
+## 2. Correr las pruebas
+
+```bash
+mvn test
+```
+
+Verifica la regla de negocio del cálculo de estado de cuota (al día /
+por vencer / vencido).
+
+## Estructura del proyecto
+
+```
+src/main/java/com/gimnasio/
+├── modelo/        → Plan, Socio, Pago, EstadoCuota, SocioConEstado
+├── dao/            → acceso a datos (JDBC contra SQLite)
+├── servicio/       → reglas de negocio (SocioServicio, ReporteServicio)
+├── controlador/    → un controlador por pantalla
+└── MainApp.java    → punto de entrada
+
+src/main/resources/
+├── fxml/           → una pantalla por archivo
+├── styles/app.css  → estilos de toda la app
+└── db/             → schema.sql (se corre solo, en el primer arranque)
+```
+
+## Empaquetar un instalador para el dueño del gimnasio
+
+Con el JDK 17 y WiX Toolset v3.11 instalados en esta computadora (no en
+la del dueño), un solo comando compila, junta las dependencias y genera
+el instalador de Windows:
+
+```bash
+mvn clean package
+```
+
+(también se puede correr desde NetBeans: botón derecho sobre el
+proyecto → Run Maven → Goals... → `clean package`)
+
+El instalador queda en `target/installer/Gimnasio-1.0.exe`. Es el único
+archivo que hay que llevarle al dueño del gimnasio: lo instala con el
+asistente normal de Windows y le queda un ícono en el Escritorio/Menú
+Inicio. No necesita instalar Java ni ninguna base de datos aparte — todo
+viene incluido en el instalador.
+
+## Notas
+
+- El estado de cada cuota (al día / por vencer / vencido) se calcula en
+  el momento a partir de la fecha de vencimiento del último pago; nunca
+  se guarda en la base, así nunca queda desactualizado.
+- "Por vencer" son los socios a 7 días o menos de su vencimiento.
+- Registrar un pago nuevo siempre calcula el vencimiento como
+  `hoy + duración del plan` (no se acumula sobre el vencimiento anterior).

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.gimnasio.controlador.ReportesController"
+      spacing="20" styleClass="pantalla">
+    <padding>
+        <Insets top="24" right="24" bottom="24" left="24"/>
+    </padding>
+
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Label text="Reportes" styleClass="titulo-pantalla" HBox.hgrow="ALWAYS"/>
+        <Button text="Exportar a PDF" onAction="#exportarPdf" styleClass="boton-primario"/>
+    </HBox>
+
+    <HBox spacing="16">
+        <VBox styleClass="tarjeta" spacing="4">
+            <Label text="Ingresos mes actual" styleClass="tarjeta-etiqueta"/>
+            <Label fx:id="lblIngresosActual" text="—" styleClass="tarjeta-numero"/>
+        </VBox>
+        <VBox styleClass="tarjeta" spacing="4">
+            <Label text="Ingresos mes anterior" styleClass="tarjeta-etiqueta"/>
+            <Label fx:id="lblIngresosAnterior" text="—" styleClass="tarjeta-numero"/>
+        </VBox>
+    </HBox>
+
+    <HBox spacing="16">
+        <VBox styleClass="tarjeta" spacing="4">
+            <Label text="Clientes activos" styleClass="tarjeta-etiqueta"/>
+            <Label fx:id="lblActivos" text="—" styleClass="tarjeta-numero"/>
+        </VBox>
+        <VBox styleClass="tarjeta" spacing="4">
+            <Label text="Clientes inactivos" styleClass="tarjeta-etiqueta"/>
+            <Label fx:id="lblInactivos" text="—" styleClass="tarjeta-numero"/>
+        </VBox>
+    </HBox>
+
+    <Separator/>
+
+    <Label text="Copia de seguridad" styleClass="subtitulo-pantalla"/>
+    <Label text="Todos los datos viven en un solo archivo. Guardá una copia cada tanto en un pendrive o la nube, por si esta computadora falla."
+           styleClass="ayuda" wrapText="true"/>
+    <HBox spacing="10">
+        <Button text="Hacer copia de seguridad" onAction="#hacerRespaldo" styleClass="boton-primario"/>
+        <Button text="Restaurar copia de seguridad" onAction="#restaurarRespaldo"/>
+    </HBox>
+</VBox>

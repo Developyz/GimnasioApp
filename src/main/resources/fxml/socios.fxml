@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.gimnasio.controlador.SociosController"
+      spacing="16" styleClass="pantalla">
+    <padding>
+        <Insets top="24" right="24" bottom="24" left="24"/>
+    </padding>
+
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Label text="Clientes" styleClass="titulo-pantalla" HBox.hgrow="ALWAYS"/>
+        <TextField fx:id="txtBusqueda" promptText="Buscar por nombre o C.I..." prefWidth="260" onAction="#buscar"/>
+        <Button text="Buscar" onAction="#buscar"/>
+        <Button text="Exportar a Excel" onAction="#exportarExcel"/>
+        <Button text="Nuevo cliente" onAction="#nuevoSocio" styleClass="boton-primario"/>
+    </HBox>
+
+    <HBox spacing="16" VBox.vgrow="ALWAYS">
+        <VBox spacing="6" HBox.hgrow="ALWAYS">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label text="Filtro:" styleClass="ayuda"/>
+                <ComboBox fx:id="cbFiltroEstado" onAction="#filtrarPorEstado" prefWidth="180"/>
+            </HBox>
+            <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colNombre" text="Nombre" prefWidth="200"/>
+                    <TableColumn fx:id="colDni" text="C.I" prefWidth="110"/>
+                    <TableColumn fx:id="colPlan" text="Plan" prefWidth="220"/>
+                    <TableColumn fx:id="colMonto" text="Último pago" prefWidth="130"/>
+                    <TableColumn fx:id="colVencimiento" text="Vence" prefWidth="110"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="150"/>
+                </columns>
+            </TableView>
+        </VBox>
+
+        <!-- Acciones sobre el cliente seleccionado, al costado de la tabla
+             para que se vean de un vistazo sin tener que buscar un menú. -->
+        <VBox spacing="10" alignment="TOP_CENTER" prefWidth="170">
+            <Button fx:id="btnActualizarDatos" text="Actualizar datos" onAction="#actualizarDatos"
+                    styleClass="boton-primario" maxWidth="Infinity" disable="true"/>
+            <Button fx:id="btnRegistrarPago" text="Registrar pago" onAction="#registrarPago"
+                    styleClass="boton-primario" maxWidth="Infinity" disable="true"/>
+        </VBox>
+    </HBox>
+</VBox>

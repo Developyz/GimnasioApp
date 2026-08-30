@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.gimnasio.controlador.AlertasController"
+      spacing="16" styleClass="pantalla">
+    <padding>
+        <Insets top="24" right="24" bottom="24" left="24"/>
+    </padding>
+
+    <Label text="Alertas de vencimiento" styleClass="titulo-pantalla"/>
+    <Label text="Clientes por vencer en los próximos 7 días o ya vencidos. Revisá esta lista al empezar el turno."
+           styleClass="ayuda" wrapText="true"/>
+
+    <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colNombre" text="Cliente" prefWidth="220"/>
+            <TableColumn fx:id="colTelefono" text="Teléfono" prefWidth="140"/>
+            <TableColumn fx:id="colPlan" text="Plan" prefWidth="220"/>
+            <TableColumn fx:id="colVencimiento" text="Vence" prefWidth="120"/>
+            <TableColumn fx:id="colEstado" text="Estado" prefWidth="140"/>
+        </columns>
+    </TableView>
+</VBox>
