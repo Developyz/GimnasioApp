@@ -12,7 +12,19 @@ Los commits de cada mejora tienen el detalle técnico completo
 (`git log`); acá va un resumen en criollo de qué cambió, pensado para
 repasar rápido qué se hizo sin tener que leer diffs.
 
-## Sin publicar (versión de trabajo actual: 2.1-SNAPSHOT)
+## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
+
+### 30/08/2026 — El instalador ya puede actualizar sin desinstalar
+Se agregó un `winUpgradeUuid` fijo en el `pom.xml` (generado una sola vez,
+nunca se vuelve a tocar) para que Windows reconozca un instalador nuevo
+como una actualización del mismo programa, en vez de tratarlo como uno
+aparte. Se suma también `version.instalador`, una property separada de
+`<version>` porque esa cambia seguido durante el desarrollo y jpackage
+necesita un número limpio (X.Y.Z). No hace falta tocar la base de datos
+para actualizar: `gimnasio.db` y `licencia.lic` viven en `%APPDATA%`,
+fuera de la carpeta de instalación. Queda documentado el paso a paso en
+el README ("Cómo actualizar una instalación existente") y se cerró el
+pendiente correspondiente en `docs/plan-de-ventas.md`.
 
 ### 30/08/2026 — Registrar pago: el botón salía como "Registra..."
 Plan + Monto + Meses + Método + el botón, todos en una sola fila, no
