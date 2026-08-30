@@ -40,7 +40,7 @@
                 <Label text="Método"/>
                 <ComboBox fx:id="cbMetodoPago" prefWidth="160"/>
             </VBox>
-            <Button fx:id="btnRegistrarPago" text="Registrar pago" onAction="#registrarPago" styleClass="boton-primario"/>
+            <Button fx:id="btnRegistrarPago" text="Registrar" onAction="#registrarPago" styleClass="boton-primario"/>
         </HBox>
 
         <Separator/>

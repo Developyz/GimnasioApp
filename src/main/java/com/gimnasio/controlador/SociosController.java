@@ -285,7 +285,7 @@ public class SociosController {
             RegistrarPagoController controlador = loader.getController();
             controlador.inicializarCon(socioId);
 
-            Stage ventana = crearVentanaModal("Registrar pago", vista, 700, 640);
+            Stage ventana = crearVentanaModal("Registrar pago", vista, 780, 640);
             ventana.showAndWait();
             cargarTodos();
         } catch (Exception e) {
