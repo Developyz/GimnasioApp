@@ -5,7 +5,6 @@ import com.gimnasio.modelo.Fechas;
 import com.gimnasio.modelo.Moneda;
 import com.gimnasio.modelo.Socio;
 import com.gimnasio.modelo.SocioConEstado;
-import com.gimnasio.servicio.ExportacionServicio;
 import com.gimnasio.servicio.SocioServicio;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleObjectProperty;
@@ -22,17 +21,16 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
-import javafx.stage.FileChooser;
+import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-import java.io.File;
-import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -44,23 +42,28 @@ public class SociosController {
 
     @FXML private TextField txtBusqueda;
     @FXML private ComboBox<String> cbFiltroEstado;
-    @FXML private Button btnActualizarDatos;
-    @FXML private Button btnRegistrarPago;
     @FXML private TableView<SocioConEstado> tabla;
     @FXML private TableColumn<SocioConEstado, String> colNombre;
     @FXML private TableColumn<SocioConEstado, String> colDni;
+    @FXML private TableColumn<SocioConEstado, String> colEstadoCliente;
     @FXML private TableColumn<SocioConEstado, String> colPlan;
     @FXML private TableColumn<SocioConEstado, String> colMonto;
     @FXML private TableColumn<SocioConEstado, String> colVencimiento;
     @FXML private TableColumn<SocioConEstado, EstadoCuota> colEstado;
+    @FXML private TableColumn<SocioConEstado, SocioConEstado> colAcciones;
 
     private final SocioServicio socioServicio = new SocioServicio();
-    private final ExportacionServicio exportacionServicio = new ExportacionServicio();
 
     @FXML
     public void initialize() {
         colNombre.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getSocio().getNombreCompleto()));
         colDni.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getSocio().getDni()));
+        // Estado DEL CLIENTE (activo/inactivo, lo carga el empleado a mano) —
+        // a propósito una columna y una pill distintas de "Cuota" (más abajo),
+        // que es el estado de cuota calculado. Antes las dos se llamaban
+        // "Estado" a secas y se confundían entre sí.
+        colEstadoCliente.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getSocio().getEstado()));
+        colEstadoCliente.setCellFactory(col -> new CeldaEstadoCliente<>());
         colPlan.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().getPlan() != null ? d.getValue().getPlan().getNombre() : "—"));
         colMonto.setCellValueFactory(d -> new SimpleStringProperty(
@@ -70,9 +73,16 @@ public class SociosController {
         colEstado.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().getEstado()));
         colEstado.setCellFactory(col -> new CeldaEstado<>());
 
+        // Columna "Acciones" (Propuesta A, 30/08/2026): la celda vale la
+        // propia fila (en vez de un campo puntual), así los botones que
+        // arma la celda pueden actuar directo sobre ESE cliente sin
+        // depender de que la fila esté seleccionada en la tabla.
+        colAcciones.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue()));
+        colAcciones.setCellFactory(col -> crearCeldaAcciones());
+
         // Filtro por estado de cuota: "Todos" más una entrada por cada
         // categoría real (Al día / Por vencer / Vencido / Sin pagos), con
-        // el mismo texto que ya se ve en la columna Estado.
+        // el mismo texto que ya se ve en la columna Cuota.
         ObservableList<String> opcionesFiltro = FXCollections.observableArrayList(FILTRO_TODOS);
         for (EstadoCuota estado : EstadoCuota.values()) {
             opcionesFiltro.add(estado.getEtiqueta());
@@ -80,10 +90,14 @@ public class SociosController {
         cbFiltroEstado.setItems(opcionesFiltro);
         cbFiltroEstado.setValue(FILTRO_TODOS);
 
-        // "Actualizar datos" y "Registrar pago" actúan sobre la fila
-        // seleccionada, así que no tienen sentido sin una selección.
-        btnActualizarDatos.disableProperty().bind(tabla.getSelectionModel().selectedItemProperty().isNull());
-        btnRegistrarPago.disableProperty().bind(tabla.getSelectionModel().selectedItemProperty().isNull());
+        // Búsqueda en vivo (30/08/2026): antes solo filtraba al apretar
+        // Enter o el botón "Buscar". Ahora, además, cada letra que se
+        // escribe o se borra dispara aplicarFiltros() sola — así que si
+        // se va borrando el texto hasta dejarlo vacío, el listado completo
+        // vuelve a aparecer sin tener que apretar nada. Enter y "Buscar"
+        // se dejan tal cual (siguen andando igual, solo que ya no hace
+        // falta usarlos) porque quedan bien en la pantalla.
+        txtBusqueda.textProperty().addListener((obs, textoAnterior, textoActual) -> aplicarFiltros());
 
         tabla.setRowFactory(tv -> {
             TableRow<SocioConEstado> fila = new TableRow<>();
@@ -120,6 +134,39 @@ public class SociosController {
         cargarTodos();
     }
 
+    /**
+     * Arma la celda de la columna "Acciones": dos botones chicos, "Editar"
+     * y "Pago", que actúan sobre el cliente de esa fila puntual. Va acá
+     * (y no como clase aparte tipo CeldaEstado) porque, a diferencia de
+     * esas celdas que solo pintan un dato, esta necesita llamar de vuelta
+     * a abrirActualizarDatos/abrirRegistrarPago de este controlador.
+     */
+    private TableCell<SocioConEstado, SocioConEstado> crearCeldaAcciones() {
+        return new TableCell<>() {
+            private final Button btnEditar = new Button("Editar");
+            private final Button btnPago = new Button("Pago");
+            private final HBox contenedor = new HBox(6, btnPago, btnEditar);
+
+            {
+                btnEditar.getStyleClass().add("boton-fila-tabla");
+                btnPago.getStyleClass().addAll("boton-primario", "boton-fila-tabla");
+            }
+
+            @Override
+            protected void updateItem(SocioConEstado socioConEstado, boolean vacia) {
+                super.updateItem(socioConEstado, vacia);
+                if (vacia || socioConEstado == null) {
+                    setGraphic(null);
+                    return;
+                }
+                int socioId = socioConEstado.getSocio().getId();
+                btnEditar.setOnAction(e -> abrirActualizarDatos(socioId));
+                btnPago.setOnAction(e -> abrirRegistrarPago(socioId));
+                setGraphic(contenedor);
+            }
+        };
+    }
+
     @FXML
     public void buscar() {
         aplicarFiltros();
@@ -142,42 +189,6 @@ public class SociosController {
             cargarTodos();
         } catch (Exception e) {
             mostrarError("No se pudo abrir el alta de cliente: " + e.getMessage());
-        }
-    }
-
-    @FXML
-    public void actualizarDatos() {
-        SocioConEstado seleccionado = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionado != null) {
-            abrirActualizarDatos(seleccionado.getSocio().getId());
-        }
-    }
-
-    @FXML
-    public void registrarPago() {
-        SocioConEstado seleccionado = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionado != null) {
-            abrirRegistrarPago(seleccionado.getSocio().getId());
-        }
-    }
-
-    @FXML
-    public void exportarExcel() {
-        FileChooser selector = new FileChooser();
-        selector.setTitle("Guardar listado de clientes");
-        selector.setInitialFileName("clientes.xlsx");
-        selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel (*.xlsx)", "*.xlsx"));
-
-        File destino = selector.showSaveDialog(tabla.getScene().getWindow());
-        if (destino == null) {
-            return;
-        }
-
-        try {
-            exportacionServicio.exportarSociosExcel(tabla.getItems(), destino);
-            mostrarInfo("Listado exportado a:\n" + destino.getAbsolutePath());
-        } catch (IOException e) {
-            mostrarError("No se pudo exportar el listado: " + e.getMessage());
         }
     }
 
@@ -291,6 +302,13 @@ public class SociosController {
 
         ventana.setTitle(titulo);
         ventana.initModality(Modality.APPLICATION_MODAL);
+        // Declarar la ventana principal como "dueña" (30/08/2026): sin esto
+        // Windows la trataba como una ventana suelta, y el saltito que se
+        // veía en la ventana principal al abrir esta (ver VentanaPrincipal)
+        // era más notorio.
+        if (VentanaPrincipal.obtener() != null) {
+            ventana.initOwner(VentanaPrincipal.obtener());
+        }
         ventana.setScene(escena);
         return ventana;
     }

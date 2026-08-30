@@ -15,7 +15,7 @@
         <Insets top="24" right="24" bottom="24" left="24"/>
     </padding>
 
-    <Label text="Dashboard" styleClass="titulo-pantalla"/>
+    <Label text="Panel de control" styleClass="titulo-pantalla"/>
 
     <HBox spacing="16">
         <VBox styleClass="tarjeta" spacing="4">

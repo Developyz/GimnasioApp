@@ -49,7 +49,7 @@
             <Label text="Plan" styleClass="ayuda" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
             <Label fx:id="lblPlan" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
 
-            <Label text="Estado" styleClass="ayuda" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+            <Label text="Estado del cliente" styleClass="ayuda" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
             <Label fx:id="lblEstado" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
         </GridPane>
 

@@ -1,6 +1,7 @@
 package com.gimnasio;
 
 import com.gimnasio.controlador.DialogoLicencia;
+import com.gimnasio.controlador.VentanaPrincipal;
 import com.gimnasio.servicio.LicenciaServicio;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -17,6 +18,12 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage stagePrincipal) throws Exception {
+        // Se guarda la referencia a la ventana principal antes que nada,
+        // para que cualquier diálogo o ventana secundaria que se abra de
+        // acá en más (incluido el de licencia, un par de líneas más abajo)
+        // ya la pueda usar como "dueña" (initOwner) — ver VentanaPrincipal.
+        VentanaPrincipal.establecer(stagePrincipal);
+
         // Antes de mostrar nada del programa en sí, comprobar que este
         // equipo tiene una licencia válida instalada (ver LicenciaServicio
         // y DialogoLicencia). Si el diálogo se cierra sin activarla, el

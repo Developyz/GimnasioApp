@@ -79,7 +79,7 @@ public class DashboardController {
 
             tablaProximos.setItems(FXCollections.observableArrayList(proximos));
         } catch (SQLException e) {
-            mostrarError("No se pudieron cargar los datos del dashboard: " + e.getMessage());
+            mostrarError("No se pudieron cargar los datos del panel de control: " + e.getMessage());
         }
     }
 

@@ -13,7 +13,7 @@
     <left>
         <VBox styleClass="nav" spacing="6" prefWidth="200">
             <Label text="Gimnasio" styleClass="nav-titulo"/>
-            <Button fx:id="btnDashboard" text="Dashboard" onAction="#mostrarDashboard" styleClass="nav-boton" maxWidth="Infinity"/>
+            <Button fx:id="btnDashboard" text="Panel de control" onAction="#mostrarDashboard" styleClass="nav-boton" maxWidth="Infinity"/>
             <Button fx:id="btnSocios" text="Clientes" onAction="#mostrarSocios" styleClass="nav-boton" maxWidth="Infinity"/>
             <Button fx:id="btnAlertas" text="Alertas" onAction="#mostrarAlertas" styleClass="nav-boton" maxWidth="Infinity"/>
             <Button fx:id="btnReportes" text="Reportes" onAction="#mostrarReportes" styleClass="nav-boton" maxWidth="Infinity"/>

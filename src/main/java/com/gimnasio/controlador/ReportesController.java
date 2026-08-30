@@ -4,6 +4,7 @@ import com.gimnasio.modelo.Moneda;
 import com.gimnasio.servicio.ExportacionServicio;
 import com.gimnasio.servicio.ReporteServicio;
 import com.gimnasio.servicio.RespaldoServicio;
+import com.gimnasio.servicio.SocioServicio;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
@@ -27,6 +28,7 @@ public class ReportesController {
     private final ReporteServicio reporteServicio = new ReporteServicio();
     private final ExportacionServicio exportacionServicio = new ExportacionServicio();
     private final RespaldoServicio respaldoServicio = new RespaldoServicio();
+    private final SocioServicio socioServicio = new SocioServicio();
 
     // Se guardan los valores "crudos" (no el texto ya formateado) para poder
     // reusarlos al exportar el PDF sin volver a consultar la base.
@@ -71,6 +73,33 @@ public class ReportesController {
             mostrarInfo("Reporte exportado a:\n" + destino.getAbsolutePath());
         } catch (IOException e) {
             mostrarError("No se pudo exportar el reporte: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Antes este botón vivía en la pantalla de Clientes, libre para
+     * cualquier empleado; se movió acá (30/08/2026) porque el listado
+     * incluye datos personales de todos los socios (C.I., teléfono,
+     * email), así que solo tiene sentido que quede detrás de la
+     * contraseña del dueño, junto con el resto de las exportaciones.
+     */
+    @FXML
+    public void exportarExcel() {
+        FileChooser selector = new FileChooser();
+        selector.setTitle("Guardar listado de clientes");
+        selector.setInitialFileName("clientes.xlsx");
+        selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel (*.xlsx)", "*.xlsx"));
+
+        File destino = selector.showSaveDialog(lblIngresosActual.getScene().getWindow());
+        if (destino == null) {
+            return;
+        }
+
+        try {
+            exportacionServicio.exportarSociosExcel(socioServicio.listarSociosConEstado(), destino);
+            mostrarInfo("Listado exportado a:\n" + destino.getAbsolutePath());
+        } catch (IOException | SQLException e) {
+            mostrarError("No se pudo exportar el listado: " + e.getMessage());
         }
     }
 

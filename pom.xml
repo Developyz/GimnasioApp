@@ -6,7 +6,7 @@
 
     <groupId>com.gimnasio</groupId>
     <artifactId>gimnasio-app</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>2.5-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <properties>
@@ -239,4 +239,17 @@
             </plugin>
         </plugins>
     </build>
+    <name>Gimnasio</name>
+    <description>Ahora arreglamos bug de:
+Tu ventana principal arranca maximizada (stagePrincipal.setMaximized(true) en MainApp.java). 
+En Windows, cuando una ventana maximizada de JavaFX pierde y recupera el foco —
+que es justo lo que pasa al abrir una ventana nueva encima— 
+Windows a veces vuelve a calcular el tamaño/posición "maximizado" de esa ventana (para tener en cuenta la barra de tareas, por ejemplo), 
+y ese recálculo es el saltito que ves. 
+Es una interacción conocida entre JavaFX y el manejo de ventanas de Windows, no un bug de tu código en sí.
+
+Lo que sí encontré en tu código y probablemente lo empeora un poco: las ventanas nuevas (Nuevo cliente, Actualizar datos, Registrar pago, Ficha de cliente) se crean en crearVentanaModal() sin decirle a JavaFX qué ventana es su "dueña" (initOwner) —
+ hoy solo se les pone Modality.APPLICATION_MODAL, pero sin owner. Sin ese dato
+, Windows las trata como ventanas sueltas en vez de "hijas" de la principal, 
+lo que suele hacer más brusca la transición de foco entre una y otra.</description>
 </project>

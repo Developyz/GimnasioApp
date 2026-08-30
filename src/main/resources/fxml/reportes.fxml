@@ -17,6 +17,7 @@
 
     <HBox spacing="12" alignment="CENTER_LEFT">
         <Label text="Reportes" styleClass="titulo-pantalla" HBox.hgrow="ALWAYS"/>
+        <Button text="Exportar clientes a Excel" onAction="#exportarExcel"/>
         <Button text="Exportar a PDF" onAction="#exportarPdf" styleClass="boton-primario"/>
     </HBox>
 

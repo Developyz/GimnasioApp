@@ -49,7 +49,7 @@
             <Label text="Plan" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
             <ComboBox fx:id="cbPlan" GridPane.rowIndex="6" GridPane.columnIndex="1" maxWidth="Infinity"/>
 
-            <Label text="Estado" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+            <Label text="Estado del cliente" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
             <ComboBox fx:id="cbEstado" GridPane.rowIndex="7" GridPane.columnIndex="1" maxWidth="Infinity"/>
         </GridPane>
 

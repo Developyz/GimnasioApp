@@ -289,6 +289,30 @@
     -fx-background-color: -gris-sin-pagos;
 }
 
+/* Pill para el estado DEL CLIENTE (activo/inactivo) en la columna
+   "Estado del cliente" de la tabla de Clientes — a propósito reutiliza
+   los mismos tonos verde/gris que ya usan las pills de arriba, para que
+   se lea con el mismo lenguaje visual, aunque sea un dato distinto (ver
+   CeldaEstadoCliente / Socio.estado). */
+.pill-cliente-activo {
+    -fx-background-color: -verde-al-dia;
+}
+
+.pill-cliente-inactivo {
+    -fx-background-color: -gris-sin-pagos;
+}
+
+/* Botones "Editar"/"Pago" por fila en la columna Acciones de Clientes
+   (Propuesta A, 30/08/2026) — más chicos que los botones normales de la
+   app, para no agrandar el alto de cada fila de la tabla. El selector
+   ".table-view .boton-fila-tabla" tiene más especificidad que
+   ".boton-primario" a propósito, así este padding le gana al de
+   ".boton-primario" en el botón "Pago", que lleva las dos clases juntas. */
+.table-view .boton-fila-tabla {
+    -fx-font-size: 10.5px;
+    -fx-padding: 4 10 4 10;
+}
+
 /* Número de "por vencer" en el dashboard: mismo naranja que su pill,
    para que se lea como el mismo estado en las dos pantallas. */
 .texto-alerta-por-vencer {

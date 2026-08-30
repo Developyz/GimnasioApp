@@ -1,8 +1,13 @@
 package com.gimnasio.controlador;
 
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.image.Image;
+import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
@@ -23,7 +28,25 @@ final class Dialogos {
         dialogo.getDialogPane().getStylesheets()
                 .add(Dialogos.class.getResource("/styles/app.css").toExternalForm());
         dialogo.getDialogPane().getStyleClass().add("dialogo-oscuro");
+        aplicarDueno(dialogo);
         aplicarIcono(dialogo);
+        arreglarAnchoBotones(dialogo);
+    }
+
+    /**
+     * Declara la ventana principal como "dueña" de este diálogo (mismo
+     * arreglo que crearVentanaModal en SociosController, 30/08/2026): sin
+     * esto, Windows trata al diálogo como una ventana suelta en vez de
+     * hija de la principal, y como la principal arranca maximizada, el
+     * cambio de foco al abrir el diálogo se notaba como un saltito chico
+     * en lo que estuviera mostrando en ese momento. Solo se puede llamar
+     * una vez por diálogo y antes de mostrarlo, así que tiene que ir
+     * temprano acá adentro de aplicarTema().
+     */
+    private static void aplicarDueno(Dialog<?> dialogo) {
+        if (VentanaPrincipal.obtener() != null) {
+            dialogo.initOwner(VentanaPrincipal.obtener());
+        }
     }
 
     private static void aplicarIcono(Dialog<?> dialogo) {
@@ -31,6 +54,31 @@ final class Dialogos {
         if (ventana instanceof Stage) {
             ((Stage) ventana).getIcons().add(
                     new Image(Dialogos.class.getResourceAsStream("/img/icono.png")));
+        }
+    }
+
+    /**
+     * Bug encontrado el 30/08/2026: los botones "Aceptar"/"Cancelar" de los
+     * Alert/Dialog salían recortados con puntos suspensivos ("Acep..."),
+     * aunque el diálogo tuviera lugar de sobra. Dos intentos anteriores
+     * (sacar el botón del ancho "uniforme" del ButtonBar, y pedirle que su
+     * ancho mínimo sea su ancho preferido) no alcanzaron — algo en el
+     * cálculo interno de JavaFX seguía subestimando cuánto necesita el
+     * texto en español. Esta versión no depende de ese cálculo: le pone a
+     * cada botón un ancho mínimo en píxeles, calculado a mano a partir de
+     * la cantidad de letras del texto, así el resultado no puede quedar
+     * más angosto que lo que el texto necesita, pase lo que pase con la
+     * cuenta interna de JavaFX.
+     */
+    private static void arreglarAnchoBotones(Dialog<?> dialogo) {
+        for (ButtonType tipo : dialogo.getDialogPane().getButtonTypes()) {
+            Node nodo = dialogo.getDialogPane().lookupButton(tipo);
+            if (nodo instanceof Button boton) {
+                ButtonBar.setButtonUniformSize(boton, false);
+                String texto = boton.getText() != null ? boton.getText() : "";
+                double anchoMinimo = Math.max(90, texto.length() * 9.0 + 40);
+                boton.setMinWidth(anchoMinimo);
+            }
         }
     }
 

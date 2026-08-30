@@ -59,6 +59,7 @@ final class DialogoAcceso {
         dialogo.setTitle("Configurar acceso del dueño");
         dialogo.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, ButtonType.OK);
         Dialogos.aplicarTema(dialogo);
+        dialogo.getDialogPane().setMinWidth(440);
         dialogo.getDialogPane().setHeader(crearEncabezado(
                 "Es la primera vez que se abre esta sección",
                 "Elegí la contraseña que vas a usar de ahora en más para entrar acá."));
@@ -103,6 +104,7 @@ final class DialogoAcceso {
         dialogo.setTitle("Acceso restringido");
         dialogo.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, ButtonType.OK);
         Dialogos.aplicarTema(dialogo);
+        dialogo.getDialogPane().setMinWidth(440);
         dialogo.getDialogPane().setHeader(crearEncabezado(
                 "Esta sección es solo para el dueño",
                 "Ingresá la contraseña para continuar."));
@@ -150,11 +152,11 @@ final class DialogoAcceso {
 
         Label tituloLabel = new Label(titulo);
         tituloLabel.getStyleClass().add("dialogo-encabezado-titulo");
-        tituloLabel.setMaxWidth(320);
+        tituloLabel.setMaxWidth(370);
 
         Label subtituloLabel = new Label(subtitulo);
         subtituloLabel.getStyleClass().add("dialogo-encabezado-subtitulo");
-        subtituloLabel.setMaxWidth(320);
+        subtituloLabel.setMaxWidth(370);
 
         VBox textos = new VBox(3, tituloLabel, subtituloLabel);
 

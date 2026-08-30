@@ -23,36 +23,34 @@
         <Label text="Clientes" styleClass="titulo-pantalla" HBox.hgrow="ALWAYS"/>
         <TextField fx:id="txtBusqueda" promptText="Buscar por nombre o C.I..." prefWidth="260" onAction="#buscar"/>
         <Button text="Buscar" onAction="#buscar"/>
-        <Button text="Exportar a Excel" onAction="#exportarExcel"/>
         <Button text="Nuevo cliente" onAction="#nuevoSocio" styleClass="boton-primario"/>
     </HBox>
 
-    <HBox spacing="16" VBox.vgrow="ALWAYS">
-        <VBox spacing="6" HBox.hgrow="ALWAYS">
-            <HBox spacing="8" alignment="CENTER_LEFT">
-                <Region HBox.hgrow="ALWAYS"/>
-                <Label text="Filtro:" styleClass="ayuda"/>
-                <ComboBox fx:id="cbFiltroEstado" onAction="#filtrarPorEstado" prefWidth="180"/>
-            </HBox>
-            <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
-                <columns>
-                    <TableColumn fx:id="colNombre" text="Nombre" prefWidth="200"/>
-                    <TableColumn fx:id="colDni" text="C.I" prefWidth="110"/>
-                    <TableColumn fx:id="colPlan" text="Plan" prefWidth="220"/>
-                    <TableColumn fx:id="colMonto" text="Último pago" prefWidth="130"/>
-                    <TableColumn fx:id="colVencimiento" text="Vence" prefWidth="110"/>
-                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="150"/>
-                </columns>
-            </TableView>
-        </VBox>
+    <VBox spacing="6" VBox.vgrow="ALWAYS">
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="Filtro por cuota:" styleClass="ayuda"/>
+            <ComboBox fx:id="cbFiltroEstado" onAction="#filtrarPorEstado" prefWidth="180"/>
+        </HBox>
 
-        <!-- Acciones sobre el cliente seleccionado, al costado de la tabla
-             para que se vean de un vistazo sin tener que buscar un menú. -->
-        <VBox spacing="10" alignment="TOP_CENTER" prefWidth="170">
-            <Button fx:id="btnActualizarDatos" text="Actualizar datos" onAction="#actualizarDatos"
-                    styleClass="boton-primario" maxWidth="Infinity" disable="true"/>
-            <Button fx:id="btnRegistrarPago" text="Registrar pago" onAction="#registrarPago"
-                    styleClass="boton-primario" maxWidth="Infinity" disable="true"/>
-        </VBox>
-    </HBox>
+        <!-- Propuesta A (30/08/2026): "Actualizar datos" y "Registrar pago"
+             dejaron de vivir en una columna fija al costado de la tabla
+             (deshabilitada la mayor parte del tiempo, sin selección) y
+             pasaron a botones por fila en esta columna "Acciones" — un
+             clic directo sobre la fila que corresponde, sin tener que
+             seleccionarla antes. "Ver ficha" y "Eliminar cliente" se
+             quedan donde ya estaban: el menú de clic derecho de la fila. -->
+        <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colNombre" text="Nombre" prefWidth="180"/>
+                <TableColumn fx:id="colDni" text="C.I" prefWidth="95"/>
+                <TableColumn fx:id="colEstadoCliente" text="Estado del cliente" prefWidth="120"/>
+                <TableColumn fx:id="colPlan" text="Plan" prefWidth="180"/>
+                <TableColumn fx:id="colMonto" text="Último pago" prefWidth="110"/>
+                <TableColumn fx:id="colVencimiento" text="Vence" prefWidth="95"/>
+                <TableColumn fx:id="colEstado" text="Cuota" prefWidth="120"/>
+                <TableColumn fx:id="colAcciones" text="Acciones" prefWidth="150"/>
+            </columns>
+        </TableView>
+    </VBox>
 </VBox>
