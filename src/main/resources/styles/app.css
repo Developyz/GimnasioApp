@@ -178,6 +178,53 @@
     -fx-background-color: -amarillo-hover;
 }
 
+/* Filas de acción de Reportes (Excel / PDF / copia de seguridad),
+   "Propuesta B" del boceto reportes-boceto.html: una lista en vez de
+   botones sueltos en el header, cada fila con etiqueta + título +
+   descripción a la izquierda y el botón a la derecha. */
+.lista-acciones {
+    -fx-background-color: -superficie-elevada;
+    -fx-background-radius: 10;
+    -fx-border-color: -borde-contenedores;
+    -fx-border-radius: 10;
+    -fx-padding: 4 18 4 18;
+}
+
+.fila-accion {
+    -fx-padding: 16 0 16 0;
+    -fx-border-color: transparent transparent -borde-contenedores transparent;
+}
+
+/* JavaFX no soporta el pseudo-selector :last-child (no forma parte de
+   su subset de CSS), así que en vez de eso el último HBox de la lista
+   lleva esta clase extra desde el FXML. */
+.fila-accion-final {
+    -fx-border-color: transparent;
+}
+
+.kicker-accion {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -amarillo-acento;
+    -fx-letter-spacing: 0.6px;
+}
+
+.titulo-accion {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -texto-campo;
+}
+
+.desc-accion {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -texto-tenue;
+}
+
+.aviso-restaurar {
+    -fx-font-size: 11px;
+    -fx-text-fill: -rojo-alerta;
+}
+
 /* El fondo ya es amarillo, así que un borde amarillo de foco no se vería —
    se usa un anillo oscuro en su lugar, del mismo tono que el texto del
    botón, para que quede visible arriba del amarillo. */

@@ -15,11 +15,7 @@
         <Insets top="24" right="24" bottom="24" left="24"/>
     </padding>
 
-    <HBox spacing="12" alignment="CENTER_LEFT">
-        <Label text="Reportes" styleClass="titulo-pantalla" HBox.hgrow="ALWAYS"/>
-        <Button text="Exportar clientes a Excel" onAction="#exportarExcel"/>
-        <Button text="Exportar a PDF" onAction="#exportarPdf" styleClass="boton-primario"/>
-    </HBox>
+    <Label text="Reportes" styleClass="titulo-pantalla"/>
 
     <HBox spacing="16">
         <VBox styleClass="tarjeta" spacing="4">
@@ -45,11 +41,49 @@
 
     <Separator/>
 
-    <Label text="Copia de seguridad" styleClass="subtitulo-pantalla"/>
-    <Label text="Todos los datos viven en un solo archivo. Guardá una copia cada tanto en un pendrive o la nube, por si esta computadora falla."
-           styleClass="ayuda" wrapText="true"/>
-    <HBox spacing="10">
-        <Button text="Hacer copia de seguridad" onAction="#hacerRespaldo" styleClass="boton-primario"/>
-        <Button text="Restaurar copia de seguridad" onAction="#restaurarRespaldo"/>
-    </HBox>
+    <!-- Propuesta B (30/08/2026): las tres acciones (Excel, PDF, copia de
+         seguridad) dejaban de compartir fila con el título "Reportes" y de
+         amontonarse como botones sueltos, y pasan a ser filas de una lista,
+         cada una con una etiqueta chica que dice de qué es (EXCEL / PDF /
+         COPIA DE SEGURIDAD), un título, una descripción de una línea de qué
+         incluye, y el botón a la derecha — no cambia ningún comportamiento,
+         solo el acomodo visual (ver boceto reportes-boceto.html, "Propuesta
+         2"). El aviso de que "Restaurar" no se puede deshacer, antes solo
+         visible en el diálogo de confirmación, ahora también queda a la
+         vista en la pantalla. -->
+    <Label text="Exportar, informes y respaldo" styleClass="subtitulo-pantalla"/>
+
+    <VBox styleClass="lista-acciones">
+        <HBox styleClass="fila-accion" alignment="CENTER_LEFT" spacing="16">
+            <VBox HBox.hgrow="ALWAYS" spacing="3">
+                <Label text="EXCEL" styleClass="kicker-accion"/>
+                <Label text="Listado de clientes" styleClass="titulo-accion"/>
+                <Label text="Nombre, C.I., contacto, plan y estado de cada socio." styleClass="desc-accion" wrapText="true"/>
+            </VBox>
+            <Button text="Exportar a Excel" onAction="#exportarExcel"/>
+        </HBox>
+
+        <HBox styleClass="fila-accion" alignment="CENTER_LEFT" spacing="16">
+            <VBox HBox.hgrow="ALWAYS" spacing="3">
+                <Label text="PDF" styleClass="kicker-accion"/>
+                <Label text="Reporte mensual" styleClass="titulo-accion"/>
+                <Label text="Ingresos y clientes activos/inactivos del mes, listo para imprimir o compartir." styleClass="desc-accion" wrapText="true"/>
+            </VBox>
+            <Button text="Exportar a PDF" onAction="#exportarPdf" styleClass="boton-primario"/>
+        </HBox>
+
+        <HBox styleClass="fila-accion, fila-accion-final" alignment="CENTER_LEFT" spacing="16">
+            <VBox HBox.hgrow="ALWAYS" spacing="3">
+                <Label text="COPIA DE SEGURIDAD" styleClass="kicker-accion"/>
+                <Label text="Todos los datos del gimnasio" styleClass="titulo-accion"/>
+                <Label text="Guardá una copia cada tanto en un pendrive o la nube, por si esta computadora falla." styleClass="desc-accion" wrapText="true"/>
+                <Label text="Atención: restaurar reemplaza todos los datos actuales — no se puede deshacer."
+                       styleClass="aviso-restaurar" wrapText="true"/>
+            </VBox>
+            <VBox spacing="8" alignment="CENTER">
+                <Button text="Hacer copia" onAction="#hacerRespaldo" styleClass="boton-primario" maxWidth="Infinity"/>
+                <Button text="Restaurar" onAction="#restaurarRespaldo" maxWidth="Infinity"/>
+            </VBox>
+        </HBox>
+    </VBox>
 </VBox>
