@@ -14,6 +14,17 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
 
+### 30/08/2026 — Bug: cambiar de plan al cobrar no actualizaba el plan del cliente
+Si un cliente pasaba a otro plan eligiéndolo en el combo de "Registrar
+pago" (en vez de en "Actualizar datos"), el listado de Clientes seguía
+mostrando el plan viejo — `registrarPago()` usaba el plan elegido solo
+para calcular el vencimiento, nunca actualizaba `socios.plan_id`. Ahora
+sí lo sincroniza. De paso, `pagos` suma una columna `plan_id` (con
+migración automática para bases que ya existen) para que el historial no
+pierda de vista con qué plan se hizo cada pago anterior, aunque el
+cliente cambie de plan después — se agregó una columna "Plan" al
+historial de pagos, tanto en "Registrar pago" como en "Ficha de cliente".
+
 ### 30/08/2026 — El instalador ya puede actualizar sin desinstalar
 Se agregó un `winUpgradeUuid` fijo en el `pom.xml` (generado una sola vez,
 nunca se vuelve a tocar) para que Windows reconozca un instalador nuevo
