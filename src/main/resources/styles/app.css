@@ -825,6 +825,28 @@
     -fx-letter-spacing: 1px;
 }
 
+/* Link "¿Olvidaste tu contraseña?" / "Cambiar contraseña del dueño"
+   (31/08/2026): el Hyperlink de JavaFX sale azul y subrayado por
+   defecto, que desentona con el resto del tema oscuro/amarillo — acá se
+   lo lleva a los mismos grises que ya usa el resto de estos diálogos,
+   con el amarillo de la marca solo al pasar el mouse o enfocarlo. */
+.enlace-tenue {
+    -fx-text-fill: -texto-tenue;
+    -fx-font-size: 12px;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-underline: false;
+}
+
+.enlace-tenue:hover,
+.enlace-tenue:focused {
+    -fx-text-fill: -amarillo-acento;
+}
+
+.enlace-tenue:visited {
+    -fx-text-fill: -texto-tenue;
+}
+
 .dialogo-oscuro .button {
     -fx-background-color: -borde-contenedores;
     -fx-text-fill: -texto-campo;

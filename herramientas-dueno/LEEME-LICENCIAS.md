@@ -1,9 +1,18 @@
 # Cómo funciona la licencia del programa (para vos, Dan)
 
 Esta carpeta es tuya, no del cliente ni del programa. Nada de lo que hay
-acá adentro se instala en la computadora del gimnasio: `GenerarLicencia.java`
-vive fuera de `src/main/java`, así que Maven ni lo toca al compilar, y el
-instalador `.exe` no lo incluye.
+acá adentro se instala en la computadora del gimnasio: ni `GenerarLicencia.java`
+ni `RestablecerAcceso.java` viven en `src/main/java`, así que Maven no los
+toca al compilar, y el instalador `.exe` no los incluye.
+
+Esta guía cubre dos herramientas que usan la misma idea (un código firmado
+con tu clave privada, atado al ID de una computadora puntual) para dos
+problemas distintos:
+
+- **`GenerarLicencia.java`** — activa el programa en una computadora nueva.
+- **`RestablecerAcceso.java`** — restablece la contraseña del dueño (Panel
+  de control/Reportes) cuando se le olvida. Ver la sección "Contraseña
+  olvidada" más abajo.
 
 ## La idea en criollo
 
@@ -49,6 +58,46 @@ máquina es distinto, así que la licencia vieja no valida ahí.
 Como vos hacés las instalaciones en persona (ver `plan-de-ventas.md`), en
 la práctica vas a hacer los 4 pasos vos mismo, ahí mismo, sin necesidad de
 mandarle nada al cliente por otro lado.
+
+## Contraseña olvidada (o el cliente la quiere cambiar)
+
+Panel de control y Reportes están protegidos con una contraseña que elige
+el dueño del gimnasio la primera vez que abre cualquiera de las dos (ver
+`DialogoAcceso` en el programa). Dos casos posibles:
+
+**La sabe y la quiere cambiar:** no necesita nada tuyo. Desde Reportes hay
+un link "Cambiar contraseña del dueño" que pide la actual y deja poner
+una nueva — se resuelve solo, en el momento.
+
+**Se le olvidó:** como el programa no tiene servidor ni email para un
+"restablecer por correo", funciona igual que activar una licencia:
+
+1. **El cliente abre el diálogo de acceso** (entrando a Panel de control o
+   Reportes) y toca "¿Olvidaste tu contraseña?". Ahí le aparece el mismo
+   tipo de código de equipo que ya conocés de las licencias (por ejemplo
+   `A1B2-C3D4-E5F6-1234`), con un botón "Copiar".
+2. **Te pasa ese código.**
+3. **Corrés el generador desde esta carpeta:**
+
+   ```
+   java RestablecerAcceso.java A1B2-C3D4-E5F6-1234
+   ```
+
+   Esto imprime en pantalla (no un archivo, esta vez) un código para
+   copiar y pasarle de vuelta — por WhatsApp, teléfono, como sea, porque
+   es corto. Requiere la misma clave privada que ya usás para las
+   licencias (`clave-privada-NO-COMPARTIR.pem`, en esta misma carpeta).
+4. **El cliente pega ese código** en el mismo diálogo donde tocó
+   "¿Olvidaste tu contraseña?" y confirma. Si el código corresponde a su
+   equipo, el programa borra la contraseña anterior y lo deja elegir una
+   nueva ahí mismo.
+
+Notá que este código NO expira ni se invalida después de usarse una vez
+(no hay ningún servidor que lleve la cuenta) — sigue siendo válido para
+ese mismo equipo si se lo vuelve a usar. No es un problema real para un
+cliente de confianza, pero por eso mismo conviene tratarlo con el mismo
+cuidado que la contraseña en sí: no lo mandes por un canal público, ni se
+lo generes a alguien que no sea el dueño real de ese gimnasio.
 
 ## Reglas de cuidado con la clave privada
 

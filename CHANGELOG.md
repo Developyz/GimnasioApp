@@ -14,6 +14,25 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
 
+### 31/08/2026 — Contraseña olvidada, y cambiarla sabiendo la actual
+Panel de control y Reportes piden una contraseña, pero hasta ahora no
+había forma de cambiarla ni de recuperarla si se olvidaba — quedaba
+trabado para siempre. Dos agregados:
+
+- **"Cambiar contraseña del dueño"** (link nuevo en Reportes): pide la
+  actual para confirmar identidad y deja poner una nueva. Self-service,
+  no depende de mí.
+- **"¿Olvidaste tu contraseña?"** (link nuevo en el diálogo de acceso):
+  como el programa no tiene servidor ni email, funciona igual que la
+  licencia por equipo — muestra el mismo ID de equipo, el cliente me lo
+  pasa, yo le genero un código firmado con la misma clave privada
+  (`herramientas-dueno/RestablecerAcceso.java`, hermano de
+  `GenerarLicencia.java`) atado a esa computadora puntual, y al cargarlo
+  el programa borra la contraseña anterior y lo deja elegir una nueva.
+  Nuevo servicio `RestablecimientoAccesoServicio` + `CredencialDAO.borrar()`.
+  Documentado en `herramientas-dueno/LEEME-LICENCIAS.md`.
+
+
 ### 31/08/2026 — Reportes se achica a solo exportar/respaldo; Panel de control junta todos los números
 Reportes tenía tarjetas con Ingresos mes actual/anterior y Clientes
 activos/inactivos, y Panel de control tenía las suyas propias (Clientes

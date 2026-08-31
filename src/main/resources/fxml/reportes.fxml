@@ -2,8 +2,10 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox fx:id="raiz" xmlns="http://javafx.com/javafx"
@@ -14,16 +16,26 @@
         <Insets top="24" right="24" bottom="24" left="24"/>
     </padding>
 
-    <Label text="Reportes" styleClass="titulo-pantalla"/>
-
     <!-- 31/08/2026: las tarjetas de ingresos y de clientes activos/inactivos
          que estaban acá se mudaron al Panel de control, que ahora
          concentra todos los números del sistema (ver DashboardController).
-         Reportes queda solo con exportar, informes y copia de seguridad.
-         Los datos siguen calculándose acá igual que antes (initialize()),
-         porque "Reporte mensual" en PDF todavía los necesita — lo único
-         que cambió es que ya no se muestran también como tarjetas en esta
-         pantalla. Ver boceto panel-reportes-boceto.html, Propuesta A. -->
+         Reportes queda solo con exportar, informes, copia de seguridad y
+         (nuevo) cambiar la contraseña del dueño. Los datos de ingresos/
+         activos/inactivos siguen calculándose acá igual que antes
+         (initialize()), porque "Reporte mensual" en PDF todavía los
+         necesita — lo único que cambió es que ya no se muestran también
+         como tarjetas en esta pantalla. Ver boceto
+         panel-reportes-boceto.html, Propuesta A. -->
+    <HBox alignment="CENTER_LEFT">
+        <Label text="Reportes" styleClass="titulo-pantalla"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <!-- Cambiar contraseña sabiendo la actual (31/08/2026) — el caso de
+             "no me acuerdo la contraseña" es aparte, y no vive acá: pasa
+             por DialogoAcceso ("¿Olvidaste tu contraseña?") en el momento
+             de pedir acceso a esta misma pantalla, con un código que
+             genera Dan para ese equipo puntual. -->
+        <Hyperlink text="Cambiar contraseña del dueño" onAction="#cambiarPassword" styleClass="enlace-tenue"/>
+    </HBox>
 
     <Label text="Exportar, informes y respaldo" styleClass="subtitulo-pantalla"/>
 

@@ -38,4 +38,19 @@ public class CredencialDAO {
             ps.executeUpdate();
         }
     }
+
+    /**
+     * Borra la credencial guardada (31/08/2026: restablecimiento de
+     * contraseña por código firmado — ver RestablecimientoAccesoServicio).
+     * Después de esto, tieneCredencialConfigurada() vuelve a dar false,
+     * así que la próxima vez que se pida acceso el programa hace crear
+     * una contraseña nueva en vez de pedir la vieja.
+     */
+    public void borrar() throws SQLException {
+        String sql = "DELETE FROM credencial_dueno WHERE id = 1";
+        try (Connection con = ConexionDB.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.executeUpdate();
+        }
+    }
 }
