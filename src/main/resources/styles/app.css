@@ -26,19 +26,33 @@
      -superficie-elevada → tarjetas, campos, tabla, diálogos, popups
      -tabla-encabezado-fondo / -tabla-fila-alterna → variantes puntuales
        de la tabla, no forman parte de esta escala general
+
+   07/09/2026: Dan pidió reemplazar el negro (sentía que "no tenía
+   armonía con el molde"). Bocetadas dos alternativas en
+   dialogo-planes-colores-boceto.html sobre el diálogo "Editar plan";
+   eligió la Propuesta B ("gris azulado"). Como esta es LA paleta de
+   toda la app (no algo puntual de ese diálogo), se recalcularon los 16
+   tonos de esta escala — no solo los 3 que se veían en el boceto — para
+   que la tabla, los popups y el menú lateral suban de luminosidad en la
+   misma proporción y no quede nada "más negro" que el resto por
+   accidente. Los tres tonos ancla (negro-puro, superficie-base,
+   superficie-elevada) son los valores exactos del boceto aprobado; el
+   resto se calculó ajustando esos tres puntos a una transformación
+   lineal de luminosidad y aplicándola al resto de la escala, en el
+   mismo tono/saturación gris-azulado.
    ============================================================ */
 .root {
     -amarillo-acento: #ffd400; /* acento principal de la marca */
-    -superficie-base: #0e0e10; /* fondo general de pantallas y ventana */
-    -borde-controles: #3a3a3a; /* borde de campos, botones y popups interactivos */
-    -borde-contenedores: #2a2a2a; /* borde de tarjetas/tablas/ventana; también fondo de botones secundarios */
-    -superficie-elevada: #1a1a1c; /* tarjetas, campos, tabla, diálogos, spinner, popup de combo */
+    -superficie-base: #1e2025; /* fondo general de pantallas y ventana */
+    -borde-controles: #3a3d47; /* borde de campos, botones y popups interactivos */
+    -borde-contenedores: #2f323b; /* borde de tarjetas/tablas/ventana; también fondo de botones secundarios */
+    -superficie-elevada: #26282f; /* tarjetas, campos, tabla, diálogos, spinner, popup de combo */
     -texto-campo: #f2f2f2; /* texto dentro de inputs y botones oscuros */
     -texto-primario: #e5e5e5; /* texto general / labels */
     -texto-secundario: #cfcfcf; /* flechas, íconos, texto de la barra de título */
     -texto-atenuado: #b3b3b3; /* nav inactivo, encabezados de tabla del calendario */
     -amarillo-hover-fondo: #2a2612; /* fondo tenue al pasar el mouse sobre filas/celdas */
-    -negro-puro: #000000; /* nav, header de diálogo, franja de mes/año del calendario */
+    -negro-puro: #151619; /* nav, header de diálogo, franja de mes/año del calendario */
     -amarillo-hover: #e6bf00; /* botón primario al pasar el mouse */
     -texto-tenue: #9a9a9a; /* etiquetas de tarjeta, subtítulo del encabezado de diálogo */
     -texto-placeholder: #6b6b6b; /* prompt text, placeholder de tabla */
@@ -52,19 +66,19 @@
     -texto-ayuda: #8a8a8a; /* texto de ayuda chico */
     -texto-deshabilitado: #5a5a5a; /* ítem de menú contextual deshabilitado */
     -texto-mes-adyacente: #4a4a4a; /* día de mes previo/siguiente en el calendario */
-    -barra-titulo-boton-hover: #3f3f45; /* fondo hover de los botones de la barra de título */
-    -barra-titulo-fondo: #2b2b30;
+    -barra-titulo-boton-hover: #3f424e; /* fondo hover de los botones de la barra de título */
+    -barra-titulo-fondo: #32353e;
     -encabezado-icono-fondo: #2a2610; /* fondo del ícono del encabezado de diálogo */
-    -nav-borde: #262626;
-    -tabla-fila-borde: #242426;
-    -boton-hover-fondo: #242424; /* botones comunes (no primarios) al pasar el mouse */
+    -nav-borde: #2d2f38;
+    -tabla-fila-borde: #2c2f37;
+    -boton-hover-fondo: #2c2e36; /* botones comunes (no primarios) al pasar el mouse */
     -tabla-fila-hover: #242015;
-    -selector-rapido-mes-fondo: #1f1f22;
-    -menu-contextual-fondo: #1e1e21;
-    -nav-boton-hover-fondo: #1c1c1c;
-    -tabla-fila-alterna: #161618;
-    -tabla-encabezado-fondo: #141416;
-    -barra-titulo-borde: #1a1a1a; /* línea divisoria debajo de la barra de título */
+    -selector-rapido-mes-fondo: #292c33;
+    -menu-contextual-fondo: #292b32;
+    -nav-boton-hover-fondo: #262930;
+    -tabla-fila-alterna: #23252c;
+    -tabla-encabezado-fondo: #22242a;
+    -barra-titulo-borde: #25272e; /* línea divisoria debajo de la barra de título */
 }
 
 

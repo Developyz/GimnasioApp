@@ -14,6 +14,23 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
 
+### 07/09/2026 — Paleta gris azulado en vez de negro
+Dan vio la ventana de "Editar plan" y pidió cambiar el negro: "siento
+que no tiene tanta armonía con el molde". Bocetadas dos alternativas
+sobre esa misma ventana en dialogo-planes-colores-boceto.html
+(gris grafito vs. gris azulado); eligió la de gris azulado.
+
+Como el negro no era algo puntual de ese diálogo sino la paleta de toda
+la app (`.root` en app.css, la migración a colores con nombre que ya
+existía), el cambio se hizo ahí: se recalcularon los 16 tonos de la
+"escala de superficies" completa (nav, fondo de pantallas, tarjetas,
+tabla, bordes, estados de hover) con una transformación de luminosidad
+calibrada contra los 3 tonos que Dan vio y aprobó en el boceto, para
+que todo suba de tono parejo — verificado con una segunda vista previa
+(nav + tabla + botones juntos, no solo el diálogo) antes de tocar
+app.css. Los colores semánticos (amarillo de marca, pills de estado
+Vencido/Al día/Por vencer) no se tocaron.
+
 ### 07/09/2026 — Pantalla de Planes y precios (el ítem más grande de la auditoría)
 Hasta ahora, la única forma de crear o cambiar un plan era entrando a mano
 a la base de datos con una herramienta externa — el propio Plan de Diseño
