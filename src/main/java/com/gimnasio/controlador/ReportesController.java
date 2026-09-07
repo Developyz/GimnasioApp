@@ -55,18 +55,9 @@ public class ReportesController {
         }
     }
 
-    /**
-     * 31/08/2026: caso "el dueño sabe la contraseña actual y quiere
-     * cambiarla" — el caso contrario, "se la olvidó", no vive acá: pasa
-     * por DialogoAcceso ("¿Olvidaste tu contraseña?") en el momento de
-     * pedir acceso, con un código que genero yo para ese equipo puntual
-     * (ver RestablecimientoAccesoServicio y herramientas-dueno/
-     * RestablecerAcceso.java).
-     */
-    @FXML
-    public void cambiarPassword() {
-        DialogoAcceso.pedirCambiarPassword();
-    }
+    // 07/09/2026: "Cambiar contraseña del dueño" se mudó a su propia
+    // pantalla de Configuración (ver ConfiguracionController) — antes
+    // vivía acá como un link suelto en el encabezado.
 
     @FXML
     public void exportarPdf() {

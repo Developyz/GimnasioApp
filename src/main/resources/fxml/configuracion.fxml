@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.gimnasio.controlador.ConfiguracionController"
+      spacing="20" styleClass="pantalla">
+    <padding>
+        <Insets top="24" right="24" bottom="24" left="24"/>
+    </padding>
+
+    <!-- 07/09/2026: "Cambiar contraseña del dueño" vivía como un Hyperlink
+         suelto arriba a la derecha de Reportes, sin relación visual con el
+         resto de esa pantalla (feedback de Dan: "queda muy feo"). Se mudó
+         acá, a su propia pantalla de Configuración con ícono de tuerca en
+         el menú (ver MainShellController), reusando el mismo componente
+         de "lista de acciones" que ya usa Reportes. Bocetado antes de
+         tocar código en configuracion-boceto.html. Las dos filas de abajo
+         (Planes y precios / Días de alerta) están deshabilitadas a
+         propósito: son items que salieron de la auditoría de integridad
+         y reglas de negocio, pero todavía no están implementados — quedan
+         acá "reservando el lugar" para cuando se construyan, en vez de
+         tener que rediseñar esta pantalla de nuevo en ese momento. -->
+    <Label text="Configuración" styleClass="titulo-pantalla"/>
+    <Label text="Ajustes generales del sistema" styleClass="subtitulo-pantalla"/>
+
+    <VBox styleClass="lista-acciones">
+        <HBox styleClass="fila-accion" alignment="CENTER_LEFT" spacing="16">
+            <VBox HBox.hgrow="ALWAYS" spacing="3">
+                <Label text="ACCESO" styleClass="kicker-accion"/>
+                <Label text="Contraseña del dueño" styleClass="titulo-accion"/>
+                <Label text="Cambiá la contraseña que protege Panel de control y Reportes." styleClass="desc-accion" wrapText="true"/>
+            </VBox>
+            <Button text="Cambiar contraseña" onAction="#cambiarPassword" styleClass="boton-primario"/>
+        </HBox>
+
+        <HBox styleClass="fila-accion, fila-accion-proxima" alignment="CENTER_LEFT" spacing="16">
+            <VBox HBox.hgrow="ALWAYS" spacing="3">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="CATÁLOGO" styleClass="kicker-accion"/>
+                    <Label text="Próximamente" styleClass="pill-proximamente"/>
+                </HBox>
+                <Label text="Planes y precios" styleClass="titulo-accion"/>
+                <Label text="Crear, editar o dar de baja los planes que vende el gimnasio." styleClass="desc-accion" wrapText="true"/>
+            </VBox>
+            <Button text="Administrar" disable="true"/>
+        </HBox>
+
+        <HBox styleClass="fila-accion, fila-accion-final, fila-accion-proxima" alignment="CENTER_LEFT" spacing="16">
+            <VBox HBox.hgrow="ALWAYS" spacing="3">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="ALERTAS" styleClass="kicker-accion"/>
+                    <Label text="Próximamente" styleClass="pill-proximamente"/>
+                </HBox>
+                <Label text="Días para avisar vencimiento" styleClass="titulo-accion"/>
+                <Label text="Hoy son 7 días fijos en el código — a futuro, ajustable acá." styleClass="desc-accion" wrapText="true"/>
+            </VBox>
+            <Button text="Editar" disable="true"/>
+        </HBox>
+    </VBox>
+</VBox>

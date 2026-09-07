@@ -132,6 +132,15 @@
     -fx-text-fill: -superficie-base;
 }
 
+/* 07/09/2026: separa "Configuración" del resto del menú (línea fina +
+   el espacio que ya deja el Region con vgrow="ALWAYS" en el FXML). */
+.nav-separador {
+    -fx-background-color: -nav-borde;
+    -fx-pref-height: 1;
+    -fx-max-height: 1;
+    -fx-padding: 0 4 0 4;
+}
+
 .pantalla {
     -fx-background-color: -superficie-base;
 }
@@ -230,6 +239,22 @@
    lleva esta clase extra desde el FXML. */
 .fila-accion-final {
     -fx-border-color: transparent;
+}
+
+/* 07/09/2026: filas de Configuración para ajustes todavía no
+   implementados (ver auditoría de integridad y reglas de negocio) —
+   se ven atenuadas y su botón queda deshabilitado desde el FXML. */
+.fila-accion-proxima {
+    -fx-opacity: 0.55;
+}
+
+.pill-proximamente {
+    -fx-background-color: -superficie-elevada;
+    -fx-text-fill: -texto-tenue;
+    -fx-background-radius: 10;
+    -fx-padding: 1 8 1 8;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
 }
 
 .kicker-accion {

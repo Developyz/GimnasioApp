@@ -28,6 +28,7 @@ public class MainShellController {
     @FXML private Button btnSocios;
     @FXML private Button btnAlertas;
     @FXML private Button btnReportes;
+    @FXML private Button btnConfiguracion;
 
     @FXML
     public void initialize() {
@@ -52,6 +53,16 @@ public class MainShellController {
     @FXML
     public void mostrarReportes() {
         abrirSeccionDeDueno("reportes.fxml", btnReportes);
+    }
+
+    /**
+     * 07/09/2026: Configuración es sección del dueño, igual que Dashboard
+     * y Reportes — agrupa "Cambiar contraseña" (antes vivía suelto en
+     * Reportes) y, a futuro, otros ajustes generales.
+     */
+    @FXML
+    public void mostrarConfiguracion() {
+        abrirSeccionDeDueno("configuracion.fxml", btnConfiguracion);
     }
 
     /**
@@ -80,7 +91,7 @@ public class MainShellController {
 
     /** Resalta en el menú lateral cuál es la pantalla actual. */
     private void marcarActivo(Button botonActivo) {
-        for (Button boton : new Button[]{btnDashboard, btnSocios, btnAlertas, btnReportes}) {
+        for (Button boton : new Button[]{btnDashboard, btnSocios, btnAlertas, btnReportes, btnConfiguracion}) {
             boton.getStyleClass().remove(CLASE_ACTIVO);
         }
         botonActivo.getStyleClass().add(CLASE_ACTIVO);

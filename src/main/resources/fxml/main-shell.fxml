@@ -3,6 +3,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
@@ -17,6 +18,13 @@
             <Button fx:id="btnSocios" text="Clientes" onAction="#mostrarSocios" styleClass="nav-boton" maxWidth="Infinity"/>
             <Button fx:id="btnAlertas" text="Alertas" onAction="#mostrarAlertas" styleClass="nav-boton" maxWidth="Infinity"/>
             <Button fx:id="btnReportes" text="Reportes" onAction="#mostrarReportes" styleClass="nav-boton" maxWidth="Infinity"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <!-- 07/09/2026: Configuración separada del resto del menú (línea +
+                 espacio) e ícono de tuerca, como cualquier otra app — antes
+                 "Cambiar contraseña" era un link suelto en Reportes. Ver
+                 boceto configuracion-boceto.html. -->
+            <Region styleClass="nav-separador"/>
+            <Button fx:id="btnConfiguracion" text="⚙ Configuración" onAction="#mostrarConfiguracion" styleClass="nav-boton" maxWidth="Infinity"/>
         </VBox>
     </left>
     <center>

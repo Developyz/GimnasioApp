@@ -14,6 +14,28 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
 
+### 07/09/2026 — Pantalla de Configuración (saca "cambiar contraseña" del rincón de Reportes)
+"Cambiar contraseña del dueño" vivía como un link suelto arriba a la
+derecha de Reportes, sin relación con el resto de esa pantalla (Dan:
+"queda muy feo"). Se armó un boceto (`configuracion-boceto.html`) antes
+de tocar código y se implementó: nueva pantalla **Configuración**, con
+su propio ícono de tuerca en el menú lateral (separado del resto con
+una línea, como Windows/Mac separan ajustes del resto del menú),
+sección del dueño igual que Panel de control y Reportes. Reusa el
+mismo componente de "lista de acciones" que ya tenía Reportes.
+
+De paso, la pantalla ya nace con dos filas más (deshabilitadas,
+marcadas "Próximamente"): "Planes y precios" y "Días para avisar
+vencimiento" — no están implementadas, son los dos items de más peso
+que salieron de la auditoría de integridad y reglas de negocio. La
+idea es que cuando se construyan, no haga falta rediseñar esta
+pantalla de nuevo, solo activar esas filas.
+
+Nuevo `ConfiguracionController` (`configuracion.fxml`); `MainShellController`
+suma `mostrarConfiguracion()`; `ReportesController` perdió
+`cambiarPassword()` (se mudó). Nuevas clases CSS: `.nav-separador`,
+`.fila-accion-proxima`, `.pill-proximamente`.
+
 ### 07/09/2026 — Reporte mensual (PDF) rediseñado
 El PDF de "Reporte mensual" (Reportes → Exportar PDF) era un título y
 cuatro líneas de texto plano, sin tabla ni ninguna estructura — se veía
