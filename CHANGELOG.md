@@ -14,6 +14,27 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
 
+### 07/09/2026 — Arreglo de bug visual en el PDF del reporte mensual
+Dan reportó que el reporte mensual (el rediseño de más arriba) se veía
+mal: el borde derecho de las tablas quedaba "cortado" y el nombre del
+sistema era muy largo. Encontrado el bug real con una reproducción en
+Python fuera del proyecto (no hay compilador Java disponible en este
+entorno) antes de tocar el código:
+
+- **Texto pegado al borde de la tabla.** En `dibujarFilaTabla`, el
+  padding derecho de las columnas alineadas a la derecha (Monto,
+  Variación, Cantidad) se calculaba mal: arrastraba el mismo "+6" del
+  margen izquierdo y lo volvía a restar al alinear, así que el margen
+  neto terminaba en cero. En la última columna eso coincide justo con
+  el borde de la tabla/página, así que letras como la "n" de
+  "Variación" o la "d" de "Cantidad" quedaban pegadas al límite del
+  recuadro negro y se veían "cortadas". Ahora cada columna calcula su
+  propio borde real y aplica el padding una sola vez (8pt a la
+  izquierda, 10pt a la derecha).
+- **Nombre del sistema acortado.** "Sistema de Gestión de Gimnasio" (en
+  el encabezado y en el pie del PDF) pasó a "Gimnasio" — más corto y
+  dentro del estilo del resto de la app.
+
 ### 07/09/2026 — Cuatro mejoras de la auditoría de integridad y reglas de negocio
 Se aplicaron cuatro de los hallazgos de la auditoría (`claude/auditoria-integridad-y-reglas-de-negocio.md`),
 sin tocar todavía el ítem más grande (pantalla de planes) ni los dos

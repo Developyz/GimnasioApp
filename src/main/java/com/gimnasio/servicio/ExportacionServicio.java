@@ -109,7 +109,7 @@ public class ExportacionServicio {
                 float y = pagina.getMediaBox().getHeight() - margen;
 
                 // Encabezado: nombre del sistema a la izquierda, período a la derecha.
-                texto(c, fuenteTitulo, 15, NEGRO, margen, y, "Sistema de Gestión de Gimnasio");
+                texto(c, fuenteTitulo, 15, NEGRO, margen, y, "Gimnasio");
                 textoDerecha(c, fuenteTexto, 10, GRIS_SUAVE, margen + anchoUtil, y + 3,
                         "Reporte mensual");
                 textoDerecha(c, fuenteNegrita, 12, NEGRO, margen + anchoUtil, y - 11,
@@ -154,7 +154,7 @@ public class ExportacionServicio {
                 // Pie de página.
                 float yPie = margen + 6;
                 dibujarLinea(c, margen, yPie + 20, margen + anchoUtil, yPie + 20, LINEA_GRIS, 0.6f);
-                texto(c, fuenteTexto, 8.5f, GRIS_SUAVE, margen, yPie, "Sistema de Gestión de Gimnasio");
+                texto(c, fuenteTexto, 8.5f, GRIS_SUAVE, margen, yPie, "Gimnasio");
                 String marcaTiempo = "Generado el " + LocalDateTime.now().format(
                         DateTimeFormatter.ofPattern("dd/MM/yyyy, HH:mm"));
                 textoDerecha(c, fuenteTexto, 8.5f, GRIS_SUAVE, margen + anchoUtil, yPie, marcaTiempo);
@@ -195,6 +195,9 @@ public class ExportacionServicio {
         return valores;
     }
 
+    private static final float PADDING_IZQUIERDO_CELDA = 8;
+    private static final float PADDING_DERECHO_CELDA = 10;
+
     /**
      * Dibuja una fila de tabla con anchos de columna fijos y devuelve el Y
      * donde debería arrancar la próxima fila. Si esEncabezado es true, pinta
@@ -202,6 +205,16 @@ public class ExportacionServicio {
      * de texto por columna (así la columna de variación puede ir en verde/
      * rojo mientras el resto de la fila va en negro, sin tener que "parchar"
      * nada encima).
+     *
+     * 07/09/2026: antes, el margen derecho de las columnas alineadas a la
+     * derecha se calculaba arrastrando el mismo "+6" del margen izquierdo
+     * en cursorX y restándolo de nuevo al alinear — el resultado neto era
+     * CERO margen real, así que el texto de la última columna (p. ej.
+     * "Variación") quedaba pegado justo al borde de la tabla/página y
+     * cualquier letra con curva (n, d) sobresalía un pelo del recuadro
+     * negro, dando la sensación de "cortado" (reportado por Dan). Ahora
+     * cada columna calcula su propio borde izquierdo real (columnaX) y
+     * aplica el padding una sola vez, del lado que corresponde.
      */
     private float dibujarFilaTabla(PDPageContentStream c, float x, float y, float[] anchos,
                                     PDType1Font fuente, float tamano, Color colorFondo,
@@ -217,17 +230,18 @@ public class ExportacionServicio {
             c.fill();
         }
 
-        float cursorX = x + 6;
+        float columnaX = x;
         for (int i = 0; i < valores.length; i++) {
             boolean esColumnaNumerica = i > 0;
             Color colorCelda = coloresColumna[i];
             if (esColumnaNumerica) {
                 float ancho = fuente.getStringWidth(valores[i]) / 1000 * tamano;
-                texto(c, fuente, tamano, colorCelda, cursorX + anchos[i] - ancho - 6, y - altoFila + 14, valores[i]);
+                texto(c, fuente, tamano, colorCelda,
+                        columnaX + anchos[i] - ancho - PADDING_DERECHO_CELDA, y - altoFila + 14, valores[i]);
             } else {
-                texto(c, fuente, tamano, colorCelda, cursorX, y - altoFila + 14, valores[i]);
+                texto(c, fuente, tamano, colorCelda, columnaX + PADDING_IZQUIERDO_CELDA, y - altoFila + 14, valores[i]);
             }
-            cursorX += anchos[i];
+            columnaX += anchos[i];
         }
 
         return y - altoFila;
