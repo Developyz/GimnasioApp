@@ -30,17 +30,18 @@
             </VBox>
             <VBox spacing="4">
                 <Label text="Monto (Gs.)"/>
-                <TextField fx:id="txtMontoPago" prefWidth="130"/>
+                <TextField fx:id="txtMontoPago" prefWidth="105"/>
             </VBox>
             <VBox spacing="4">
                 <Label text="Meses"/>
-                <Spinner fx:id="spMeses" prefWidth="95" editable="true"/>
+                <Spinner fx:id="spMeses" prefWidth="75" editable="true"/>
             </VBox>
             <VBox spacing="4">
                 <Label text="Método"/>
-                <ComboBox fx:id="cbMetodoPago" prefWidth="160"/>
+                <ComboBox fx:id="cbMetodoPago" prefWidth="140"/>
             </VBox>
-            <Button fx:id="btnRegistrarPago" text="Registrar" onAction="#registrarPago" styleClass="boton-primario"/>
+            <Button fx:id="btnRegistrarPago" text="Registrar" onAction="#registrarPago" styleClass="boton-primario"
+                    minWidth="115" prefWidth="115"/>
         </HBox>
 
         <Separator/>

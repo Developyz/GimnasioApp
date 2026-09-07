@@ -14,6 +14,17 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
 
+### 07/09/2026 — Botón "Registrar" cortado en Registrar pago
+Dan reportó que el botón se veía como "Regist..." en vez de
+"Registrar". No tenía un ancho propio, así que cuando los otros cuatro
+campos de esa fila (Plan/Monto/Meses/Método) ya ocupaban casi todo el
+ancho de la ventana, JavaFX lo terminaba comprimiendo por debajo de lo
+que su texto necesitaba. Se le fijó un ancho mínimo/preferido (115px,
+de sobra para "Registrar") y se recortó un poco Monto/Meses/Método
+(tenían más aire del que usan) para que toda la fila entre sin apretar
+nada. Verificado con una vista previa de la fila a escala antes de
+tocar el FXML.
+
 ### 07/09/2026 — Paleta gris azulado en vez de negro
 Dan vio la ventana de "Editar plan" y pidió cambiar el negro: "siento
 que no tiene tanta armonía con el molde". Bocetadas dos alternativas
