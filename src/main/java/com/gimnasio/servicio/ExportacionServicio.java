@@ -17,11 +17,15 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
+import java.awt.Color;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -74,7 +78,21 @@ public class ExportacionServicio {
         }
     }
 
-    public void exportarReportePdf(BigDecimal ingresosMesActual, BigDecimal ingresosMesAnterior,
+    private static final Color NEGRO = new Color(0x1C, 0x1C, 0x1C);
+    private static final Color GRIS_TEXTO = new Color(0x33, 0x33, 0x33);
+    private static final Color GRIS_SUAVE = new Color(0x66, 0x66, 0x66);
+    private static final Color LINEA_GRIS = new Color(0xDD, 0xDD, 0xDD);
+    private static final Color VERDE_SUBIDA = new Color(0x1A, 0x7A, 0x3A);
+    private static final Color ROJO_BAJADA = new Color(0xB3, 0x44, 0x1C);
+
+    /**
+     * 07/09/2026: rediseño del "Reporte mensual" (antes era un título +
+     * cuatro líneas sueltas, sin ninguna estructura). Ahora es un
+     * encabezado con el período, dos tablas (ingresos y clientes) y un
+     * pie de página con la fecha/hora exacta de generación. Bocetado
+     * antes de tocar código en reporte-mensual-boceto.html (Propuesta A).
+     */
+    public void exportarReportePdf(YearMonth periodo, BigDecimal ingresosMesActual, BigDecimal ingresosMesAnterior,
                                     long sociosActivos, long sociosInactivos, File destino) throws IOException {
         try (PDDocument documento = new PDDocument()) {
             PDPage pagina = new PDPage(PDRectangle.A4);
@@ -82,44 +100,146 @@ public class ExportacionServicio {
 
             PDType1Font fuenteTitulo = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
             PDType1Font fuenteTexto = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+            PDType1Font fuenteNegrita = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
 
-            try (PDPageContentStream contenido = new PDPageContentStream(documento, pagina)) {
-                float margen = 60;
+            float margen = 50;
+            float anchoUtil = pagina.getMediaBox().getWidth() - (margen * 2);
+
+            try (PDPageContentStream c = new PDPageContentStream(documento, pagina)) {
                 float y = pagina.getMediaBox().getHeight() - margen;
 
-                contenido.beginText();
-                contenido.setFont(fuenteTitulo, 18);
-                contenido.newLineAtOffset(margen, y);
-                contenido.showText("Reporte del gimnasio");
-                contenido.endText();
+                // Encabezado: nombre del sistema a la izquierda, período a la derecha.
+                texto(c, fuenteTitulo, 15, NEGRO, margen, y, "Sistema de Gestión de Gimnasio");
+                textoDerecha(c, fuenteTexto, 10, GRIS_SUAVE, margen + anchoUtil, y + 3,
+                        "Reporte mensual");
+                textoDerecha(c, fuenteNegrita, 12, NEGRO, margen + anchoUtil, y - 11,
+                        Fechas.formatearMes(periodo));
 
+                y -= 16;
+                dibujarLinea(c, margen, y, margen + anchoUtil, y, NEGRO, 1.6f);
+
+                // Tabla de ingresos.
+                y -= 34;
+                texto(c, fuenteNegrita, 12, NEGRO, margen, y, "Ingresos");
+                y -= 10;
+
+                String variacion = calcularVariacion(ingresosMesActual, ingresosMesAnterior);
+                Color colorVariacion = variacion.startsWith("-") ? ROJO_BAJADA : VERDE_SUBIDA;
+
+                float[] anchosIngresos = {anchoUtil * 0.45f, anchoUtil * 0.35f, anchoUtil * 0.20f};
+                y = dibujarFilaTabla(c, margen, y, anchosIngresos, fuenteNegrita, 9.5f, NEGRO, true,
+                        colores(Color.WHITE, Color.WHITE, Color.WHITE), "Período", "Monto", "Variación");
+                y = dibujarFilaTabla(c, margen, y, anchosIngresos, fuenteNegrita, 10.5f, null, false,
+                        colores(NEGRO, NEGRO, colorVariacion), "Mes actual", Moneda.formatear(ingresosMesActual), variacion);
+                dibujarLinea(c, margen, y, margen + anchoUtil, y, LINEA_GRIS, 0.6f);
+                y = dibujarFilaTabla(c, margen, y, anchosIngresos, fuenteTexto, 10.5f, null, false,
+                        colores(GRIS_TEXTO, GRIS_TEXTO, GRIS_TEXTO), "Mes anterior", Moneda.formatear(ingresosMesAnterior), "—");
+                dibujarLinea(c, margen, y, margen + anchoUtil, y, LINEA_GRIS, 0.6f);
+
+                // Tabla de clientes.
                 y -= 26;
-                contenido.beginText();
-                contenido.setFont(fuenteTexto, 10);
-                contenido.newLineAtOffset(margen, y);
-                contenido.showText("Generado el " + Fechas.formatear(LocalDate.now()));
-                contenido.endText();
+                texto(c, fuenteNegrita, 12, NEGRO, margen, y, "Clientes");
+                y -= 10;
 
-                y -= 40;
-                String[] lineas = {
-                        "Ingresos del mes actual: " + Moneda.formatear(ingresosMesActual),
-                        "Ingresos del mes anterior: " + Moneda.formatear(ingresosMesAnterior),
-                        "Clientes activos: " + sociosActivos,
-                        "Clientes inactivos: " + sociosInactivos
-                };
+                float[] anchosClientes = {anchoUtil * 0.7f, anchoUtil * 0.3f};
+                y = dibujarFilaTabla(c, margen, y, anchosClientes, fuenteNegrita, 9.5f, NEGRO, true,
+                        colores(Color.WHITE, Color.WHITE), "Estado", "Cantidad");
+                y = dibujarFilaTabla(c, margen, y, anchosClientes, fuenteNegrita, 10.5f, null, false,
+                        colores(NEGRO, NEGRO), "Activos", String.valueOf(sociosActivos));
+                dibujarLinea(c, margen, y, margen + anchoUtil, y, LINEA_GRIS, 0.6f);
+                y = dibujarFilaTabla(c, margen, y, anchosClientes, fuenteTexto, 10.5f, null, false,
+                        colores(GRIS_TEXTO, GRIS_TEXTO), "Inactivos", String.valueOf(sociosInactivos));
+                dibujarLinea(c, margen, y, margen + anchoUtil, y, LINEA_GRIS, 0.6f);
 
-                for (String linea : lineas) {
-                    contenido.beginText();
-                    contenido.setFont(fuenteTexto, 13);
-                    contenido.newLineAtOffset(margen, y);
-                    contenido.showText(linea);
-                    contenido.endText();
-                    y -= 24;
-                }
+                // Pie de página.
+                float yPie = margen + 6;
+                dibujarLinea(c, margen, yPie + 20, margen + anchoUtil, yPie + 20, LINEA_GRIS, 0.6f);
+                texto(c, fuenteTexto, 8.5f, GRIS_SUAVE, margen, yPie, "Sistema de Gestión de Gimnasio");
+                String marcaTiempo = "Generado el " + LocalDateTime.now().format(
+                        DateTimeFormatter.ofPattern("dd/MM/yyyy, HH:mm"));
+                textoDerecha(c, fuenteTexto, 8.5f, GRIS_SUAVE, margen + anchoUtil, yPie, marcaTiempo);
             }
 
             documento.save(destino);
         }
+    }
+
+    private String calcularVariacion(BigDecimal actual, BigDecimal anterior) {
+        if (anterior == null || anterior.compareTo(BigDecimal.ZERO) == 0 || actual == null) {
+            return "—";
+        }
+        BigDecimal variacion = actual.subtract(anterior)
+                .divide(anterior, 4, RoundingMode.HALF_UP)
+                .multiply(BigDecimal.valueOf(100));
+        String signo = variacion.signum() >= 0 ? "+" : "";
+        return signo + variacion.setScale(1, RoundingMode.HALF_UP) + "%";
+    }
+
+    private void texto(PDPageContentStream c, PDType1Font fuente, float tamano, Color color,
+                        float x, float y, String valor) throws IOException {
+        c.setNonStrokingColor(color);
+        c.beginText();
+        c.setFont(fuente, tamano);
+        c.newLineAtOffset(x, y);
+        c.showText(valor);
+        c.endText();
+    }
+
+    private void textoDerecha(PDPageContentStream c, PDType1Font fuente, float tamano, Color color,
+                               float xDerecha, float y, String valor) throws IOException {
+        float ancho = fuente.getStringWidth(valor) / 1000 * tamano;
+        texto(c, fuente, tamano, color, xDerecha - ancho, y, valor);
+    }
+
+    private Color[] colores(Color... valores) {
+        return valores;
+    }
+
+    /**
+     * Dibuja una fila de tabla con anchos de columna fijos y devuelve el Y
+     * donde debería arrancar la próxima fila. Si esEncabezado es true, pinta
+     * un fondo (colorFondo) detrás del texto; coloresColumna trae un color
+     * de texto por columna (así la columna de variación puede ir en verde/
+     * rojo mientras el resto de la fila va en negro, sin tener que "parchar"
+     * nada encima).
+     */
+    private float dibujarFilaTabla(PDPageContentStream c, float x, float y, float[] anchos,
+                                    PDType1Font fuente, float tamano, Color colorFondo,
+                                    boolean esEncabezado, Color[] coloresColumna, String... valores) throws IOException {
+        float altoFila = esEncabezado ? 20 : 22;
+        if (colorFondo != null) {
+            c.setNonStrokingColor(colorFondo);
+            float anchoTotal = 0;
+            for (float a : anchos) {
+                anchoTotal += a;
+            }
+            c.addRect(x, y - altoFila + 6, anchoTotal, altoFila);
+            c.fill();
+        }
+
+        float cursorX = x + 6;
+        for (int i = 0; i < valores.length; i++) {
+            boolean esColumnaNumerica = i > 0;
+            Color colorCelda = coloresColumna[i];
+            if (esColumnaNumerica) {
+                float ancho = fuente.getStringWidth(valores[i]) / 1000 * tamano;
+                texto(c, fuente, tamano, colorCelda, cursorX + anchos[i] - ancho - 6, y - altoFila + 14, valores[i]);
+            } else {
+                texto(c, fuente, tamano, colorCelda, cursorX, y - altoFila + 14, valores[i]);
+            }
+            cursorX += anchos[i];
+        }
+
+        return y - altoFila;
+    }
+
+    private void dibujarLinea(PDPageContentStream c, float x1, float y1, float x2, float y2,
+                               Color color, float grosor) throws IOException {
+        c.setStrokingColor(color);
+        c.setLineWidth(grosor);
+        c.moveTo(x1, y1);
+        c.lineTo(x2, y2);
+        c.stroke();
     }
 
     private String vacioSiNulo(String valor) {

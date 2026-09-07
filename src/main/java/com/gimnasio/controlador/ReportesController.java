@@ -40,11 +40,12 @@ public class ReportesController {
     private BigDecimal ingresosMesAnterior;
     private long sociosActivos;
     private long sociosInactivos;
+    private YearMonth mesActual;
 
     @FXML
     public void initialize() {
         try {
-            YearMonth mesActual = YearMonth.now();
+            mesActual = YearMonth.now();
             ingresosMesActual = reporteServicio.ingresosDelMes(mesActual);
             ingresosMesAnterior = reporteServicio.ingresosDelMes(mesActual.minusMonths(1));
             sociosActivos = reporteServicio.contarSociosActivos();
@@ -81,7 +82,7 @@ public class ReportesController {
 
         try {
             exportacionServicio.exportarReportePdf(
-                    ingresosMesActual, ingresosMesAnterior, sociosActivos, sociosInactivos, destino);
+                    mesActual, ingresosMesActual, ingresosMesAnterior, sociosActivos, sociosInactivos, destino);
             mostrarInfo("Reporte exportado a:\n" + destino.getAbsolutePath());
         } catch (IOException e) {
             mostrarError("No se pudo exportar el reporte: " + e.getMessage());

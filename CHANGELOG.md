@@ -14,6 +14,21 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
 
+### 07/09/2026 — Reporte mensual (PDF) rediseñado
+El PDF de "Reporte mensual" (Reportes → Exportar PDF) era un título y
+cuatro líneas de texto plano, sin tabla ni ninguna estructura — se veía
+mal para entregarle algo así a un dueño de negocio. Antes de tocar
+código se armó un boceto con dos direcciones
+(`reporte-mensual-boceto.html`, no forma parte del repo) y se eligió la
+de tabla. Ahora el PDF tiene: encabezado con el período ("Agosto 2026"),
+una tabla de Ingresos (mes actual resaltado, con la variación porcentual
+contra el mes anterior en verde/rojo — dato nuevo, antes no se
+calculaba), una tabla de Clientes (activos/inactivos), y un pie de
+página con la fecha y hora exacta de generación. Nuevo
+`Fechas.formatearMes(YearMonth)` para el nombre del mes en español
+("Agosto 2026"). `exportarReportePdf(...)` ahora recibe también el
+período (`YearMonth`) — cambia su firma.
+
 ### 07/09/2026 — ADR de facturación: costo y la restricción de que el programa es local
 Adenda al ADR-001 (`docs/adr/ADR-001-facturacion-electronica.md`), sin
 tocar código todavía. Quedó documentado: cuánto cuesta cada opción (A
