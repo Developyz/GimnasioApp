@@ -20,12 +20,15 @@
          acá, a su propia pantalla de Configuración con ícono de tuerca en
          el menú (ver MainShellController), reusando el mismo componente
          de "lista de acciones" que ya usa Reportes. Bocetado antes de
-         tocar código en configuracion-boceto.html. Las dos filas de abajo
-         (Planes y precios / Días de alerta) están deshabilitadas a
-         propósito: son items que salieron de la auditoría de integridad
-         y reglas de negocio, pero todavía no están implementados — quedan
-         acá "reservando el lugar" para cuando se construyan, en vez de
-         tener que rediseñar esta pantalla de nuevo en ese momento. -->
+         tocar código en configuracion-boceto.html.
+
+         07/09/2026: "Planes y precios" ya está implementada (ver
+         PlanesController / planes.fxml, bocetado en planes-boceto.html).
+         Queda una sola fila deshabilitada a propósito, "Días para avisar
+         vencimiento" — salió de la misma auditoría de integridad y reglas
+         de negocio pero todavía no está implementada; se deja acá
+         "reservando el lugar" para cuando se construya, en vez de tener
+         que rediseñar esta pantalla de nuevo en ese momento. -->
     <Label text="Configuración" styleClass="titulo-pantalla"/>
     <Label text="Ajustes generales del sistema" styleClass="subtitulo-pantalla"/>
 
@@ -39,16 +42,13 @@
             <Button text="Cambiar contraseña" onAction="#cambiarPassword" styleClass="boton-primario"/>
         </HBox>
 
-        <HBox styleClass="fila-accion, fila-accion-proxima" alignment="CENTER_LEFT" spacing="16">
+        <HBox styleClass="fila-accion" alignment="CENTER_LEFT" spacing="16">
             <VBox HBox.hgrow="ALWAYS" spacing="3">
-                <HBox alignment="CENTER_LEFT" spacing="8">
-                    <Label text="CATÁLOGO" styleClass="kicker-accion"/>
-                    <Label text="Próximamente" styleClass="pill-proximamente"/>
-                </HBox>
+                <Label text="CATÁLOGO" styleClass="kicker-accion"/>
                 <Label text="Planes y precios" styleClass="titulo-accion"/>
                 <Label text="Crear, editar o dar de baja los planes que vende el gimnasio." styleClass="desc-accion" wrapText="true"/>
             </VBox>
-            <Button text="Administrar" disable="true"/>
+            <Button text="Administrar" onAction="#abrirPlanes" styleClass="boton-primario"/>
         </HBox>
 
         <HBox styleClass="fila-accion, fila-accion-final, fila-accion-proxima" alignment="CENTER_LEFT" spacing="16">

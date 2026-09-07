@@ -168,4 +168,20 @@ public class SocioServicio {
     public List<Plan> listarPlanes() throws SQLException {
         return planDAO.listarTodos();
     }
+
+    /**
+     * 07/09/2026: solo los planes activos — para los combos de "elegir un
+     * plan" al dar de alta un cliente o cargar un pago (listarPlanes()
+     * sigue trayendo todos, activos e inactivos, porque a esa lista
+     * también la usa FichaClienteVistaController para poder mostrar el
+     * nombre de un plan viejo en pagos históricos).
+     */
+    public List<Plan> listarPlanesActivos() throws SQLException {
+        return planDAO.listarActivos();
+    }
+
+    /** Un plan puntual por id, activo o no — para no perder de vista el plan actual de un cliente al editarlo. */
+    public Optional<Plan> obtenerPlan(int id) throws SQLException {
+        return planDAO.obtenerPorId(id);
+    }
 }

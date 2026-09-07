@@ -14,6 +14,37 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
 
+### 07/09/2026 — Pantalla de Planes y precios (el ítem más grande de la auditoría)
+Hasta ahora, la única forma de crear o cambiar un plan era entrando a mano
+a la base de datos con una herramienta externa — el propio Plan de Diseño
+decía que "el dueño puede cambiar los planes sin tocar código", pero en
+los hechos no podía. Bocetado en planes-boceto.html antes de tocar
+código; Dan aprobó el boceto y se implementó tal cual:
+
+- **Nueva pantalla "Planes y precios"**, en Configuración → Administrar
+  (se abre como ventana modal, igual que "Nuevo cliente"). Lista todos
+  los planes en una tabla (Nombre, Precio, Duración, Estado, Acciones),
+  con botón "+ Nuevo plan" y, por fila, "Editar" y "Inactivar"/"Reactivar".
+  Reutiliza el estilo de tabla de Clientes y la pill Activo/Inactivo que
+  ya existía (`CeldaEstadoCliente`) — nada de componentes nuevos.
+- **"Inactivar" en vez de borrar**, mismo criterio que ya se usa con los
+  socios: `planes.activo` (nueva columna, migración automática para
+  bases existentes). Un plan inactivo desaparece de los combos para
+  elegir en un cliente o pago nuevo, pero los clientes y pagos que ya lo
+  tenían asignado no se tocan — nunca se rompe la referencia histórica
+  de un pago viejo con el plan con el que se cobró.
+- **Cuidado con "el cliente que ya tenía un plan retirado":** al abrir
+  "Actualizar datos" de un cliente con un plan ya inactivo, ese plan se
+  sigue mostrando seleccionado (se agrega al combo aparte si hace
+  falta) — si no, editar cualquier dato del cliente iba a obligar a
+  cambiarle el plan de paso. En cambio, al registrar un pago NUEVO para
+  ese mismo cliente, el combo no lo pre-selecciona — tiene que elegirse
+  un plan activo a propósito, que es lo que corresponde para un cobro
+  nuevo.
+- Capa nueva: `PlanServicio` (alta, edición, inactivar/reactivar, con
+  validación de nombre/precio/duración) y los métodos que le faltaban a
+  `PlanDAO` (`listarActivos`, `insertar`, `actualizar`, `cambiarActivo`).
+
 ### 07/09/2026 — Arreglo de bug visual en el PDF del reporte mensual
 Dan reportó que el reporte mensual (el rediseño de más arriba) se veía
 mal: el borde derecho de las tablas quedaba "cortado" y el nombre del

@@ -123,6 +123,11 @@ public final class ConexionDB {
                 st.execute("ALTER TABLE socios ADD COLUMN eliminado INTEGER NOT NULL DEFAULT 0");
             }
         }
+        if (!columnaExiste(con, "planes", "activo")) {
+            try (Statement st = con.createStatement()) {
+                st.execute("ALTER TABLE planes ADD COLUMN activo INTEGER NOT NULL DEFAULT 1");
+            }
+        }
         try (Statement st = con.createStatement()) {
             st.execute("CREATE TABLE IF NOT EXISTS correcciones_pago ("
                     + "id INTEGER PRIMARY KEY AUTOINCREMENT, "

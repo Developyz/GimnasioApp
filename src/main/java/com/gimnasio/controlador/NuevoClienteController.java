@@ -66,7 +66,9 @@ public class NuevoClienteController {
         });
 
         try {
-            cbPlan.setItems(FXCollections.observableArrayList(socioServicio.listarPlanes()));
+            // 07/09/2026: solo planes activos — uno recién inactivado no
+            // tiene sentido ofrecérselo a un cliente que recién se da de alta.
+            cbPlan.setItems(FXCollections.observableArrayList(socioServicio.listarPlanesActivos()));
             // El plan de 100.000 es el más común, así que arranca
             // seleccionado; si es otro, se elige manualmente.
             cbPlan.getItems().stream()

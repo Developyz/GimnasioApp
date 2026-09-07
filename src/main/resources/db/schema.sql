@@ -6,7 +6,12 @@ CREATE TABLE IF NOT EXISTS planes (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     nombre         VARCHAR(100) NOT NULL,
     precio         NUMERIC(10, 2) NOT NULL,
-    duracion_dias  INTEGER NOT NULL
+    duracion_dias  INTEGER NOT NULL,
+    -- 07/09/2026: baja lógica (ver pantalla "Planes y precios"). Un plan
+    -- inactivo deja de ofrecerse para clientes o pagos nuevos, pero los
+    -- que ya lo tenían asignado no se tocan (mismo criterio que
+    -- socios.eliminado).
+    activo         INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS socios (

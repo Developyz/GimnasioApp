@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- 07/09/2026: pantalla de administración de "Planes y precios" — el
+     ítem más grande de la auditoría de integridad y reglas de negocio.
+     Se abre como ventana modal desde Configuración → "Administrar",
+     mismo patrón que "Nuevo cliente" (ver SociosController). Reutiliza
+     el estilo de tabla de Clientes (socios.fxml) y la pill de
+     Activo/Inactivo que ya usa la columna "Estado del cliente"
+     (CeldaEstadoCliente), en vez de inventar componentes nuevos.
+     Bocetado antes de tocar código en planes-boceto.html. -->
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.gimnasio.controlador.PlanesController"
+      spacing="16" styleClass="pantalla">
+    <padding>
+        <Insets top="24" right="24" bottom="24" left="24"/>
+    </padding>
+
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Label text="Planes y precios" styleClass="titulo-pantalla" HBox.hgrow="ALWAYS"/>
+        <Button text="+ Nuevo plan" onAction="#nuevoPlan" styleClass="boton-primario"/>
+    </HBox>
+
+    <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colNombre" text="Nombre" prefWidth="210"/>
+            <TableColumn fx:id="colPrecio" text="Precio" prefWidth="130"/>
+            <TableColumn fx:id="colDuracion" text="Duración" prefWidth="100"/>
+            <TableColumn fx:id="colEstado" text="Estado" prefWidth="100"/>
+            <TableColumn fx:id="colAcciones" text="Acciones" prefWidth="170"/>
+        </columns>
+    </TableView>
+
+    <Label styleClass="ayuda" wrapText="true"
+           text="&quot;Inactivar&quot; en vez de borrar: un plan inactivo deja de aparecer para elegir en clientes o pagos nuevos, pero los clientes y pagos que ya lo tenían asignado no se tocan."/>
+</VBox>

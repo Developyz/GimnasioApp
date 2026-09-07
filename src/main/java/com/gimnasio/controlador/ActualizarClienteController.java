@@ -42,7 +42,9 @@ public class ActualizarClienteController {
         cbEstado.setItems(FXCollections.observableArrayList("activo", "inactivo"));
         CalendarioRapido.habilitar(dpFechaAlta);
         try {
-            cbPlan.setItems(FXCollections.observableArrayList(socioServicio.listarPlanes()));
+            // 07/09/2026: solo planes activos en el combo (ver inicializarCon
+            // más abajo para el caso del cliente que ya tenía uno inactivo).
+            cbPlan.setItems(FXCollections.observableArrayList(socioServicio.listarPlanesActivos()));
         } catch (SQLException e) {
             mostrarError("No se pudieron cargar los planes: " + e.getMessage());
         }
@@ -61,6 +63,21 @@ public class ActualizarClienteController {
                 txtEmail.setText(socio.getEmail());
                 dpFechaAlta.setValue(socio.getFechaAlta());
                 cbEstado.setValue(socio.getEstado());
+
+                boolean planYaListado = cbPlan.getItems().stream().anyMatch(p -> p.getId() == socio.getPlanId());
+                if (!planYaListado) {
+                    // 07/09/2026: el combo solo trae planes activos, pero si
+                    // este cliente ya tenía asignado un plan que después se
+                    // inactivó, tiene que seguir viéndose seleccionado acá —
+                    // si no, "Actualizar datos" obligaría a cambiarle el plan
+                    // aunque el dueño solo quisiera corregir, por ejemplo, el
+                    // teléfono.
+                    try {
+                        socioServicio.obtenerPlan(socio.getPlanId()).ifPresent(plan -> cbPlan.getItems().add(0, plan));
+                    } catch (SQLException e) {
+                        mostrarError("No se pudo cargar el plan actual del cliente: " + e.getMessage());
+                    }
+                }
                 cbPlan.getItems().stream()
                         .filter(p -> p.getId() == socio.getPlanId())
                         .findFirst()

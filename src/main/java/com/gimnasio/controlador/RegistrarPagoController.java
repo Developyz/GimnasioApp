@@ -115,10 +115,16 @@ public class RegistrarPagoController {
         });
 
         try {
-            List<Plan> planes = socioServicio.listarPlanes();
-            cbPlan.setItems(FXCollections.observableArrayList(planes));
-            nombresDePlanes = planes.stream()
+            // 07/09/2026: nombresDePlanes (fallback para pagos viejos sin
+            // plan_nombre) necesita TODOS los planes, activos e inactivos,
+            // para no perder el nombre de un plan ya retirado — pero el
+            // combo para elegir el plan de un pago NUEVO solo debe ofrecer
+            // los activos.
+            List<Plan> todosLosPlanes = socioServicio.listarPlanes();
+            nombresDePlanes = todosLosPlanes.stream()
                     .collect(java.util.stream.Collectors.toMap(Plan::getId, Plan::getNombre));
+            List<Plan> planesActivos = socioServicio.listarPlanesActivos();
+            cbPlan.setItems(FXCollections.observableArrayList(planesActivos));
         } catch (SQLException e) {
             mostrarError("No se pudieron cargar los planes: " + e.getMessage());
         }
