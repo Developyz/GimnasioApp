@@ -35,6 +35,14 @@ entorno) antes de tocar el código:
   el encabezado y en el pie del PDF) pasó a "Gimnasio" — más corto y
   dentro del estilo del resto de la app.
 
+- **Texto pegado a la línea de arriba de cada fila.** El "+14" fijo que
+  ubicaba verticalmente el texto dentro de cada fila dejaba menos de 1pt
+  de aire entre la línea separadora y la parte de arriba de las letras
+  (mucho más notorio en las filas grises — "Mes anterior", "Inactivos" —
+  que en las negras). Se reemplazó por un cálculo que centra el texto de
+  verdad usando el alto de mayúsculas y el descendente reales de la
+  fuente, en vez de otro número fijo a ojo.
+
 ### 07/09/2026 — Cuatro mejoras de la auditoría de integridad y reglas de negocio
 Se aplicaron cuatro de los hallazgos de la auditoría (`claude/auditoria-integridad-y-reglas-de-negocio.md`),
 sin tocar todavía el ítem más grande (pantalla de planes) ni los dos

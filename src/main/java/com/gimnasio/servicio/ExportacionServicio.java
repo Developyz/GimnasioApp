@@ -230,6 +230,7 @@ public class ExportacionServicio {
             c.fill();
         }
 
+        float offsetVertical = offsetVerticalCentrado(fuente, tamano, altoFila);
         float columnaX = x;
         for (int i = 0; i < valores.length; i++) {
             boolean esColumnaNumerica = i > 0;
@@ -237,14 +238,29 @@ public class ExportacionServicio {
             if (esColumnaNumerica) {
                 float ancho = fuente.getStringWidth(valores[i]) / 1000 * tamano;
                 texto(c, fuente, tamano, colorCelda,
-                        columnaX + anchos[i] - ancho - PADDING_DERECHO_CELDA, y - altoFila + 14, valores[i]);
+                        columnaX + anchos[i] - ancho - PADDING_DERECHO_CELDA, y - altoFila + offsetVertical, valores[i]);
             } else {
-                texto(c, fuente, tamano, colorCelda, columnaX + PADDING_IZQUIERDO_CELDA, y - altoFila + 14, valores[i]);
+                texto(c, fuente, tamano, colorCelda, columnaX + PADDING_IZQUIERDO_CELDA, y - altoFila + offsetVertical, valores[i]);
             }
             columnaX += anchos[i];
         }
 
         return y - altoFila;
+    }
+
+    /**
+     * 07/09/2026: Dan reportó que el texto de las filas (sobre todo el gris,
+     * "Mes anterior"/"Inactivos") quedaba pegado contra la línea de arriba.
+     * El "+14" fijo que había antes dejaba menos de 1pt entre la línea y la
+     * parte de arriba de las letras, y casi 12pt libres debajo — en vez de
+     * otro número mágico, esto centra el texto de verdad usando las
+     * métricas reales de la fuente (alto de mayúsculas y descendente),
+     * para que quede bien sin importar el tamaño de letra que se use.
+     */
+    private float offsetVerticalCentrado(PDType1Font fuente, float tamano, float altoFila) throws IOException {
+        float alturaMayuscula = fuente.getFontDescriptor().getCapHeight() / 1000f * tamano;
+        float descenso = -fuente.getFontDescriptor().getDescent() / 1000f * tamano;
+        return (altoFila + descenso - alturaMayuscula) / 2f;
     }
 
     private void dibujarLinea(PDPageContentStream c, float x1, float y1, float x2, float y2,
