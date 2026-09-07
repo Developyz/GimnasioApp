@@ -131,6 +131,8 @@ Este es el punto que más pesa. Hoy el sistema no necesita internet para nada �
 
 Este es el dato que falta y que cambia la recomendación: si la computadora donde corre el sistema tiene alguna forma de conexión a internet (wifi del local, datos móviles, lo que sea), aunque el programa hoy no la use, o si el lugar directamente no tiene internet en absoluto.
 
+**Resuelto (07/09/2026):** confirmado que la computadora del gimnasio sí puede conectarse a internet de alguna forma. Esto deja la Opción B técnicamente viable como función bajo demanda (solo se conecta al momento de facturar) — no descarta nada por sí sola. Sigue pendiente el ítem de acción #1 (confirmar RUC/Marandu con el cliente real) antes de elegir entre A y B.
+
 ### Opciones para hablar con el dueño
 
 1. **No facturar desde el sistema (Opción A).** Costo cero. El dueño sigue emitiendo por separado (e-Kuatia'i/timbrado). La opción más simple, y la que corresponde si el lugar no tiene internet.
