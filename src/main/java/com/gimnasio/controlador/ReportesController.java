@@ -140,11 +140,16 @@ public class ReportesController {
             return;
         }
 
+        // 07/09/2026: RespaldoServicio ahora valida el archivo elegido y
+        // guarda automáticamente una copia de la base actual antes de
+        // reemplazarla (ver RespaldoServicio.restaurarCopia) — el texto se
+        // actualizó para contarlo.
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
                 "Esto va a reemplazar TODOS los datos actuales (clientes, pagos, planes) "
                         + "por los que están en el archivo elegido:\n" + origen.getName()
-                        + "\n\nLo que haya cargado ahora que no esté en esa copia se pierde, "
-                        + "y no se puede deshacer. ¿Continuar?",
+                        + "\n\nAntes de reemplazar se guarda automáticamente una copia de tus datos "
+                        + "actuales (por si este no es el archivo correcto). Lo que haya cargado ahora "
+                        + "que no esté en esa copia se pierde. ¿Continuar?",
                 ButtonType.CANCEL, ButtonType.OK);
         confirmacion.setHeaderText("Restaurar copia de seguridad");
         Dialogos.aplicarTema(confirmacion);

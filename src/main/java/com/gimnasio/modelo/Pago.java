@@ -18,19 +18,25 @@ public class Pago {
     // plan actual del socio, si después cambió (ver SocioServicio.registrarPago).
     // 0 en pagos de antes de agregar este campo: no hay plan registrado.
     private int planId;
+    // 07/09/2026: nombre del plan tal cual estaba en el momento de ESTE
+    // pago (no se vuelve a buscar por planId más adelante) — para que el
+    // historial no cambie retroactivamente si el plan se renombra después.
+    // NULL en pagos de antes de este campo.
+    private String planNombre;
 
     public Pago() {
         this.fechaPago = LocalDate.now();
     }
 
     public Pago(int socioId, LocalDate fechaPago, BigDecimal monto,
-                LocalDate fechaVencimiento, String metodoPago, int planId) {
+                LocalDate fechaVencimiento, String metodoPago, int planId, String planNombre) {
         this.socioId = socioId;
         this.fechaPago = fechaPago;
         this.monto = monto;
         this.fechaVencimiento = fechaVencimiento;
         this.metodoPago = metodoPago;
         this.planId = planId;
+        this.planNombre = planNombre;
     }
 
     public int getId() {
@@ -87,5 +93,13 @@ public class Pago {
 
     public void setPlanId(int planId) {
         this.planId = planId;
+    }
+
+    public String getPlanNombre() {
+        return planNombre;
+    }
+
+    public void setPlanNombre(String planNombre) {
+        this.planNombre = planNombre;
     }
 }

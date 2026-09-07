@@ -2,6 +2,7 @@ package com.gimnasio;
 
 import com.gimnasio.controlador.DialogoLicencia;
 import com.gimnasio.controlador.VentanaPrincipal;
+import com.gimnasio.servicio.InstanciaUnicaServicio;
 import com.gimnasio.servicio.LicenciaServicio;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -9,6 +10,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
@@ -20,6 +22,20 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage stagePrincipal) throws Exception {
+        // 07/09/2026: antes que nada (ni siquiera la licencia todavía),
+        // comprobar que no haya ya otra copia del programa abierta en esta
+        // misma computadora — ver InstanciaUnicaServicio.
+        if (!InstanciaUnicaServicio.adquirir()) {
+            Alert aviso = new Alert(Alert.AlertType.INFORMATION,
+                    "El programa ya está abierto en esta computadora.\n\n"
+                            + "Revisá la barra de tareas — es probable que ya tengas una ventana "
+                            + "abierta detrás de otra.");
+            aviso.setHeaderText("Gimnasio ya está en uso");
+            aviso.showAndWait();
+            Platform.exit();
+            return;
+        }
+
         // Se guarda la referencia a la ventana principal antes que nada,
         // para que cualquier diálogo o ventana secundaria que se abra de
         // acá en más (incluido el de licencia, un par de líneas más abajo)

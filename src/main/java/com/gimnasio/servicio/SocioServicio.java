@@ -123,7 +123,7 @@ public class SocioServicio {
         LocalDate fechaPago = LocalDate.now();
         LocalDate fechaVencimiento = fechaPago.plusDays((long) plan.getDuracionDias() * meses);
 
-        Pago pago = new Pago(socioId, fechaPago, monto, fechaVencimiento, metodoPago, planId);
+        Pago pago = new Pago(socioId, fechaPago, monto, fechaVencimiento, metodoPago, planId, plan.getNombre());
         Pago registrado = pagoDAO.registrar(pago);
         socioDAO.actualizarPlan(socioId, planId);
         return registrado;
@@ -137,7 +137,12 @@ public class SocioServicio {
         socioDAO.actualizar(socio);
     }
 
-    /** Elimina al socio y todo su historial de pagos. No se puede deshacer. */
+    /**
+     * 07/09/2026: baja lógica, no DELETE físico — el socio deja de
+     * aparecer en los listados, pero su historial de pagos se conserva
+     * (antes esto era un DELETE con ON DELETE CASCADE que borraba todo
+     * junto; ver auditoría de integridad y reglas de negocio).
+     */
     public void eliminarSocio(int id) throws SQLException {
         socioDAO.eliminar(id);
     }
@@ -146,8 +151,17 @@ public class SocioServicio {
         return pagoDAO.listarPorSocio(socioId);
     }
 
-    /** Corrige un pago ya cargado (ej. el dueño se equivocó al tipear el monto o la fecha). */
-    public void actualizarPago(Pago pago) throws SQLException {
+    /**
+     * 07/09/2026: corrige un pago ya cargado (ej. el dueño se equivocó al
+     * tipear el monto o la fecha), dejando registrado en correcciones_pago
+     * qué tenía ANTES de la corrección — para no perder ese dato en
+     * silencio (ver RegistrarPagoController.editarPago, que arma los
+     * valores "anteriores" antes de sobreescribir el objeto pago).
+     */
+    public void corregirPago(Pago pago, LocalDate fechaPagoAnterior, BigDecimal montoAnterior,
+                              LocalDate fechaVencimientoAnterior, String metodoPagoAnterior) throws SQLException {
+        pagoDAO.registrarCorreccion(pago.getId(), fechaPagoAnterior, montoAnterior,
+                fechaVencimientoAnterior, metodoPagoAnterior);
         pagoDAO.actualizar(pago);
     }
 

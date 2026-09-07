@@ -15,7 +15,7 @@ public class SocioDAO {
 
     public List<Socio> listarTodos() throws SQLException {
         String sql = "SELECT id, nombre, apellido, dni, telefono, email, fecha_alta, plan_id, estado "
-                + "FROM socios ORDER BY apellido, nombre";
+                + "FROM socios WHERE eliminado = 0 ORDER BY apellido, nombre";
         List<Socio> socios = new ArrayList<>();
         try (Connection con = ConexionDB.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql);
@@ -30,7 +30,7 @@ public class SocioDAO {
     public List<Socio> buscar(String textoBusqueda) throws SQLException {
         String sql = "SELECT id, nombre, apellido, dni, telefono, email, fecha_alta, plan_id, estado "
                 + "FROM socios "
-                + "WHERE LOWER(nombre) LIKE ? OR LOWER(apellido) LIKE ? OR dni LIKE ? "
+                + "WHERE eliminado = 0 AND (LOWER(nombre) LIKE ? OR LOWER(apellido) LIKE ? OR dni LIKE ?) "
                 + "ORDER BY apellido, nombre";
         String comodin = "%" + textoBusqueda.toLowerCase() + "%";
         List<Socio> socios = new ArrayList<>();
@@ -108,9 +108,16 @@ public class SocioDAO {
         }
     }
 
-    /** Borra al socio y, por la relación en cascada, también su historial de pagos. */
+    /**
+     * 07/09/2026: baja lógica, no DELETE físico — antes esto era un
+     * `DELETE FROM socios` que arrastraba (ON DELETE CASCADE) todo el
+     * historial de pagos del socio, sin posibilidad de deshacer. Ahora
+     * solo se marca `eliminado = 1`: el socio desaparece de listarTodos()
+     * y buscar() (deja de aparecer en toda la app), pero sus pagos y sus
+     * datos siguen en la base por si hace falta consultarlos después.
+     */
     public void eliminar(int id) throws SQLException {
-        String sql = "DELETE FROM socios WHERE id = ?";
+        String sql = "UPDATE socios SET eliminado = 1 WHERE id = ?";
         try (Connection con = ConexionDB.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);

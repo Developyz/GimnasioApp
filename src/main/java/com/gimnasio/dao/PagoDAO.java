@@ -3,6 +3,7 @@ package com.gimnasio.dao;
 import com.gimnasio.modelo.Pago;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -18,8 +19,8 @@ import java.util.Optional;
 public class PagoDAO {
 
     public Pago registrar(Pago pago) throws SQLException {
-        String sql = "INSERT INTO pagos (socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO pagos (socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id, plan_nombre) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection con = ConexionDB.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, pago.getSocioId());
@@ -28,6 +29,7 @@ public class PagoDAO {
             ps.setString(4, pago.getFechaVencimiento().toString());
             ps.setString(5, pago.getMetodoPago());
             ps.setInt(6, pago.getPlanId());
+            ps.setString(7, pago.getPlanNombre());
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
@@ -53,8 +55,31 @@ public class PagoDAO {
         }
     }
 
+    /**
+     * 07/09/2026: guarda en correcciones_pago los valores que tenía el pago
+     * ANTES de corregirlo (ver RegistrarPagoController.editarPago), para no
+     * perder silenciosamente el dato original cuando se pisa con actualizar().
+     * Se llama siempre ANTES de actualizar(), con los valores de antes de
+     * tocar el objeto Pago.
+     */
+    public void registrarCorreccion(int pagoId, LocalDate fechaPagoAnterior, BigDecimal montoAnterior,
+                                     LocalDate fechaVencimientoAnterior, String metodoPagoAnterior) throws SQLException {
+        String sql = "INSERT INTO correcciones_pago "
+                + "(pago_id, fecha_pago_anterior, monto_anterior, fecha_vencimiento_anterior, metodo_pago_anterior) "
+                + "VALUES (?, ?, ?, ?, ?)";
+        try (Connection con = ConexionDB.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, pagoId);
+            ps.setString(2, fechaPagoAnterior.toString());
+            ps.setBigDecimal(3, montoAnterior);
+            ps.setString(4, fechaVencimientoAnterior.toString());
+            ps.setString(5, metodoPagoAnterior);
+            ps.executeUpdate();
+        }
+    }
+
     public List<Pago> listarPorSocio(int socioId) throws SQLException {
-        String sql = "SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id "
+        String sql = "SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id, plan_nombre "
                 + "FROM pagos WHERE socio_id = ? ORDER BY fecha_pago DESC";
         List<Pago> pagos = new ArrayList<>();
         try (Connection con = ConexionDB.obtenerConexion();
@@ -71,7 +96,7 @@ public class PagoDAO {
 
     /** El pago más reciente de cada socio: es el que define el próximo vencimiento. */
     public Optional<Pago> obtenerUltimoPago(int socioId) throws SQLException {
-        String sql = "SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id "
+        String sql = "SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id, plan_nombre "
                 + "FROM pagos WHERE socio_id = ? ORDER BY fecha_vencimiento DESC LIMIT 1";
         try (Connection con = ConexionDB.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -94,8 +119,8 @@ public class PagoDAO {
         // SQLite no tiene "DISTINCT ON" (es de PostgreSQL); se resuelve con
         // una función de ventana que numera los pagos de cada socio del más
         // reciente al más viejo, y nos quedamos solo con el número 1.
-        String sql = "SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id FROM ("
-                + "  SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id,"
+        String sql = "SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id, plan_nombre FROM ("
+                + "  SELECT id, socio_id, fecha_pago, monto, fecha_vencimiento, metodo_pago, plan_id, plan_nombre,"
                 + "         ROW_NUMBER() OVER (PARTITION BY socio_id ORDER BY fecha_vencimiento DESC) AS orden"
                 + "  FROM pagos"
                 + ") WHERE orden = 1";
@@ -133,6 +158,7 @@ public class PagoDAO {
         pago.setFechaVencimiento(java.time.LocalDate.parse(rs.getString("fecha_vencimiento")));
         pago.setMetodoPago(rs.getString("metodo_pago"));
         pago.setPlanId(rs.getInt("plan_id"));
+        pago.setPlanNombre(rs.getString("plan_nombre"));
         return pago;
     }
 }

@@ -56,10 +56,10 @@ public class RegistrarPagoController {
 
     private final SocioServicio socioServicio = new SocioServicio();
     private int socioId;
-    // Nombre de cada plan por id, para mostrar en el historial con qué plan
-    // se hizo cada pago sin tener que ir a buscarlo a la base de nuevo por
-    // cada fila (ver colPlan más abajo). Se arma una vez, con los mismos
-    // planes que ya se cargan para el combo de arriba.
+    // 07/09/2026: ya no es la fuente principal del nombre de plan en el
+    // historial (cada pago guarda el suyo en pago.getPlanNombre(), fijo
+    // desde el momento del cobro) — queda solo como respaldo para pagos
+    // viejos, de antes de que existiera esa columna (ver colPlan abajo).
     private java.util.Map<Integer, String> nombresDePlanes = java.util.Map.of();
 
     @FXML
@@ -68,8 +68,17 @@ public class RegistrarPagoController {
         cbMetodoPago.setValue("Efectivo");
 
         colFechaPago.setCellValueFactory(d -> new SimpleStringProperty(Fechas.formatear(d.getValue().getFechaPago())));
-        colPlan.setCellValueFactory(d -> new SimpleStringProperty(
-                nombresDePlanes.getOrDefault(d.getValue().getPlanId(), "—")));
+        // 07/09/2026: preferir el nombre guardado en el propio pago (fijo
+        // desde el momento en que se cobró) y sólo recurrir al mapa "en
+        // vivo" para pagos viejos, de antes de que existiera esa columna
+        // (plan_nombre viene NULL/vacío en esos casos).
+        colPlan.setCellValueFactory(d -> {
+            String nombreGuardado = d.getValue().getPlanNombre();
+            String nombre = (nombreGuardado != null && !nombreGuardado.isBlank())
+                    ? nombreGuardado
+                    : nombresDePlanes.getOrDefault(d.getValue().getPlanId(), "—");
+            return new SimpleStringProperty(nombre);
+        });
         colMonto.setCellValueFactory(d -> new SimpleStringProperty(Moneda.formatear(d.getValue().getMonto())));
         colVencimiento.setCellValueFactory(d -> new SimpleStringProperty(Fechas.formatear(d.getValue().getFechaVencimiento())));
         colMetodo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMetodoPago()));
@@ -178,6 +187,15 @@ public class RegistrarPagoController {
             return;
         }
 
+        // 07/09/2026: se guardan los valores de ANTES de tocar el objeto
+        // pago (los setters de más abajo lo pisan) para poder dejar un
+        // registro en correcciones_pago si algo cambia de verdad — ver
+        // SocioServicio.corregirPago().
+        java.time.LocalDate fechaPagoAnterior = pago.getFechaPago();
+        BigDecimal montoAnterior = pago.getMonto();
+        java.time.LocalDate fechaVencimientoAnterior = pago.getFechaVencimiento();
+        String metodoPagoAnterior = pago.getMetodoPago();
+
         Dialog<ButtonType> dialogo = new Dialog<>();
         dialogo.setTitle("Editar pago");
         dialogo.setHeaderText("Corregí los datos de este pago");
@@ -227,13 +245,23 @@ public class RegistrarPagoController {
             return;
         }
 
+        boolean cambioAlgo = !fechaPagoAnterior.equals(dpFechaPago.getValue())
+                || montoAnterior.compareTo(monto) != 0
+                || !fechaVencimientoAnterior.equals(dpVencimiento.getValue())
+                || !java.util.Objects.equals(metodoPagoAnterior, cbMetodo.getValue());
+
         pago.setFechaPago(dpFechaPago.getValue());
         pago.setMonto(monto);
         pago.setFechaVencimiento(dpVencimiento.getValue());
         pago.setMetodoPago(cbMetodo.getValue());
 
         try {
-            socioServicio.actualizarPago(pago);
+            if (cambioAlgo) {
+                // Deja un registro de qué tenía el pago antes de corregirlo
+                // (correcciones_pago), en vez de perder ese dato en silencio.
+                socioServicio.corregirPago(pago, fechaPagoAnterior, montoAnterior,
+                        fechaVencimientoAnterior, metodoPagoAnterior);
+            }
             cargarHistorialPagos();
             mostrarInfo("Pago actualizado correctamente.");
         } catch (SQLException e) {

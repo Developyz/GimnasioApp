@@ -109,6 +109,30 @@ public final class ConexionDB {
                 st.execute("ALTER TABLE pagos ADD COLUMN plan_id INTEGER REFERENCES planes(id)");
             }
         }
+
+        // 07/09/2026: mismas migraciones idempotentes de arriba, para las
+        // tres cosas que salieron de la auditoría de integridad y reglas
+        // de negocio (ver CHANGELOG.md).
+        if (!columnaExiste(con, "pagos", "plan_nombre")) {
+            try (Statement st = con.createStatement()) {
+                st.execute("ALTER TABLE pagos ADD COLUMN plan_nombre VARCHAR(100)");
+            }
+        }
+        if (!columnaExiste(con, "socios", "eliminado")) {
+            try (Statement st = con.createStatement()) {
+                st.execute("ALTER TABLE socios ADD COLUMN eliminado INTEGER NOT NULL DEFAULT 0");
+            }
+        }
+        try (Statement st = con.createStatement()) {
+            st.execute("CREATE TABLE IF NOT EXISTS correcciones_pago ("
+                    + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + "pago_id INTEGER NOT NULL REFERENCES pagos(id) ON DELETE CASCADE, "
+                    + "fecha_correccion TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP), "
+                    + "fecha_pago_anterior TEXT NOT NULL, "
+                    + "monto_anterior NUMERIC(10, 2) NOT NULL, "
+                    + "fecha_vencimiento_anterior TEXT NOT NULL, "
+                    + "metodo_pago_anterior VARCHAR(30))");
+        }
     }
 
     /** Ve si una columna ya existe en una tabla, para migraciones idempotentes tipo ALTER TABLE. */

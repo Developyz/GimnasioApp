@@ -194,9 +194,12 @@ public class SociosController {
 
     private void confirmarEliminar(SocioConEstado seleccionado) {
         Socio socio = seleccionado.getSocio();
+        // 07/09/2026: ya no es un DELETE físico (ver SocioDAO.eliminar) — el
+        // texto se actualizó para no decir "se borra todo su historial",
+        // que ya no es cierto.
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
                 "¿Seguro que querés eliminar a " + socio.getNombreCompleto() + "?\n"
-                        + "También se borra todo su historial de pagos, y no se puede deshacer.",
+                        + "Deja de aparecer en el listado, pero su historial de pagos queda guardado.",
                 ButtonType.CANCEL, ButtonType.OK);
         confirmacion.setHeaderText("Eliminar cliente");
         Dialogos.aplicarTema(confirmacion);

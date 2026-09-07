@@ -14,6 +14,42 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
 
+### 07/09/2026 — Cuatro mejoras de la auditoría de integridad y reglas de negocio
+Se aplicaron cuatro de los hallazgos de la auditoría (`claude/auditoria-integridad-y-reglas-de-negocio.md`),
+sin tocar todavía el ítem más grande (pantalla de planes) ni los dos
+"baratos para más adelante" (umbral de días, métodos de pago en tabla):
+
+- **Nombre del plan fijo en cada pago.** `pagos` ahora guarda
+  `plan_nombre` en el momento de cobrar (no solo `plan_id`), así el
+  historial no cambiaría de nombre retroactivamente si el día de mañana
+  se puede renombrar un plan desde una pantalla de administración.
+  Las columnas "Plan" del historial (Registrar pago y Ficha de cliente)
+  ahora muestran ese valor guardado, y solo recurren al mapa "en vivo"
+  para pagos viejos que no lo tienen.
+- **Corregir un pago ya no pisa el dato original en silencio.** Antes de
+  aplicar una corrección (fecha, monto, vencimiento o método), se guarda
+  una fila en la nueva tabla `correcciones_pago` con los valores de
+  antes — no es una auditoría completa (no distingue usuarios, el
+  sistema no los tiene todavía), pero alcanza para no perder el dato si
+  alguna vez hay que reconstruir qué pasó con un pago.
+- **Eliminar un cliente ya no borra su historial de pagos.** `SocioDAO.eliminar()`
+  pasó de un `DELETE` con cascada a una baja lógica (`socios.eliminado`):
+  el cliente deja de aparecer en los listados, pero sus pagos siguen en
+  la base. El texto de confirmación se actualizó para no prometer algo
+  que ya no es cierto ("se borra todo su historial").
+- **Restaurar una copia de seguridad ahora se cuida sola.** `RespaldoServicio.restaurarCopia()`
+  valida que el archivo elegido sea realmente una base de este sistema
+  (chequea que tenga la tabla de clientes) antes de tocar nada, y de
+  paso guarda automáticamente una copia de la base actual
+  (`gimnasio.antes-de-restaurar-<fecha-hora>.db`, al lado de la base)
+  por si el archivo elegido resulta ser el incorrecto.
+- **No se puede abrir el programa dos veces en la misma computadora.**
+  Nuevo `InstanciaUnicaServicio`: un `FileLock` sobre un archivo chico en
+  la carpeta de datos evita que una segunda instancia llegue a abrir
+  ventana — muestra un aviso y se cierra. No trae al frente la ventana
+  de la instancia que ya está abierta (eso pediría que las dos hablen
+  entre sí, ej. con un socket local); solo evita la segunda copia.
+
 ### 07/09/2026 — Pantalla de Configuración (saca "cambiar contraseña" del rincón de Reportes)
 "Cambiar contraseña del dueño" vivía como un link suelto arriba a la
 derecha de Reportes, sin relación con el resto de esa pantalla (Dan:

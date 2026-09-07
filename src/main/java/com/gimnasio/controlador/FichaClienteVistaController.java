@@ -43,15 +43,21 @@ public class FichaClienteVistaController {
     @FXML private TableColumn<Pago, String> colMetodo;
 
     private final SocioServicio socioServicio = new SocioServicio();
-    // Ver el mismo campo en RegistrarPagoController: nombre de cada plan
-    // por id, para la columna Plan del historial.
+    // 07/09/2026: ya no es la fuente principal (ver el mismo campo en
+    // RegistrarPagoController) — solo respaldo para pagos viejos sin
+    // plan_nombre guardado.
     private java.util.Map<Integer, String> nombresDePlanes = java.util.Map.of();
 
     @FXML
     public void initialize() {
         colFechaPago.setCellValueFactory(d -> new SimpleStringProperty(Fechas.formatear(d.getValue().getFechaPago())));
-        colPlan.setCellValueFactory(d -> new SimpleStringProperty(
-                nombresDePlanes.getOrDefault(d.getValue().getPlanId(), "—")));
+        colPlan.setCellValueFactory(d -> {
+            String nombreGuardado = d.getValue().getPlanNombre();
+            String nombre = (nombreGuardado != null && !nombreGuardado.isBlank())
+                    ? nombreGuardado
+                    : nombresDePlanes.getOrDefault(d.getValue().getPlanId(), "—");
+            return new SimpleStringProperty(nombre);
+        });
         colMonto.setCellValueFactory(d -> new SimpleStringProperty(Moneda.formatear(d.getValue().getMonto())));
         colVencimiento.setCellValueFactory(d -> new SimpleStringProperty(Fechas.formatear(d.getValue().getFechaVencimiento())));
         colMetodo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMetodoPago()));
