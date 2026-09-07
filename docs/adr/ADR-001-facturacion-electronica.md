@@ -110,6 +110,36 @@ La decisión real no es "¿cuál es la mejor arquitectura en abstracto?" sino "�
 4. [ ] Si se elige B o C: diseñar la tabla `facturas` y el flujo de "qué pasa si falla la conexión a internet en el momento de facturar" (dado que hoy el programa nunca necesitó red para nada).
 5. [ ] Actualizar `docs/plan-diseno-sistema.md` y `plan-de-ventas.md` con lo que se decida acá, una vez cerrado.
 
+## Adenda (07/09/2026): costo y la restricción de que el programa es local
+
+Después de escribir este documento, surgieron dos preguntas más antes de decidir: si facturar implica un costo adicional, y que el sistema fue pensado explícitamente como una herramienta local, sin acceso a internet, cuyo objetivo es ordenar y observar clientes — no una plataforma conectada. Esto no cambia el análisis de arriba, pero lo completa.
+
+### ¿Hay costo adicional?
+
+- **Opción A (no facturar desde el sistema):** cero costo, ni para Dan ni para el cliente. El dueño sigue con e-Kuatia'i o timbrado por su cuenta, como ya lo hace hoy.
+- **Opción B (proveedor externo tipo Sifende):** el costo tiene dos partes. Primero, el costo recurrente del proveedor — probablemente cero mientras el gimnasio esté dentro del plan gratuito (100 documentos/mes; un gimnasio chico o mediano con un cobro por socio por mes rara vez lo supera), y ~99.000 Gs./mes si lo supera. Segundo, el tiempo de desarrollo de Dan para integrar la API — un costo único, de tiempo, no de dinero en efectivo, salvo que Dan decida cobrarlo aparte como desarrollo adicional. Quién paga qué es una decisión de negocio, no técnica: lo razonable es que el costo recurrente del proveedor (si el gimnasio lo supera) se lo traslade el dueño del gimnasio, ya sea como parte de una cuota de mantenimiento mensual del sistema o como línea aparte — no es algo que Dan deba absorber indefinidamente.
+- **Opción C (integración directa con SIFEN):** sin costo recurrente de terceros, pero con el mayor costo en tiempo de desarrollo de las tres opciones, y con mantenimiento continuo a cargo de Dan cada vez que la DNIT cambie algo del protocolo.
+
+En criollo: la única opción sin costo es la A. Cualquier otra implica, tarde o temprano, algún costo recurrente que hay que decidir quién paga.
+
+### La restricción de que el programa es local
+
+Este es el punto que más pesa. Hoy el sistema no necesita internet para nada — todo vive en un archivo SQLite en la máquina del cliente. Emitir factura electrónica (Opciones B o C) rompe eso, aunque no de la misma forma en los dos casos:
+
+- No hace falta que el programa entero pase a depender de internet todo el tiempo. El patrón normal en este tipo de sistemas (como cualquier punto de venta con facturación electrónica) es: el programa sigue local igual que ahora, y sólo el momento puntual de "Emitir factura" necesita conexión — si no hay internet en ese momento, el pago se registra igual (como ya hace hoy) y la factura queda pendiente para reintentar cuando vuelva la conexión. Registrar socios, cobros y reportes no cambian en nada.
+- Pero eso sigue asumiendo que la computadora del gimnasio puede conectarse a internet en algún momento (aunque sea un rato, con el wifi del local o el celular del dueño). Si el lugar literalmente no tiene forma de conectarse nunca, ni siquiera puntualmente, entonces las Opciones B y C quedan descartadas de raíz — no por costo ni por complejidad, sino porque técnicamente no se puede hablar con un servidor externo sin red. En ese escenario, la Opción A no es "la más conservadora": es la única que puede funcionar.
+
+Este es el dato que falta y que cambia la recomendación: si la computadora donde corre el sistema tiene alguna forma de conexión a internet (wifi del local, datos móviles, lo que sea), aunque el programa hoy no la use, o si el lugar directamente no tiene internet en absoluto.
+
+### Opciones para hablar con el dueño
+
+1. **No facturar desde el sistema (Opción A).** Costo cero. El dueño sigue emitiendo por separado (e-Kuatia'i/timbrado). La opción más simple, y la que corresponde si el lugar no tiene internet.
+2. **Facturar bajo demanda vía un proveedor externo (Opción B)**, como una función que se conecta a internet nada más en el momento de facturar. Tiene costo (gratis al principio, ~99.000 Gs./mes si el volumen crece) y requiere que el cliente pueda conectarse a internet aunque sea esporádicamente. Es la que mejor vende el producto sin meterse en el protocolo de SIFEN directamente.
+3. **Integración directa con SIFEN (Opción C).** Sin costo recurrente de terceros, pero con mucho más tiempo de desarrollo y mantenimiento a cargo de Dan. No se recomienda para un solo cliente hoy — tiene sentido sólo si el sistema se vende a muchos gimnasios y el volumen de facturas justifica no depender de un proveedor externo.
+
+**Recomendación con lo que se sabe hoy:** arrancar con la Opción A (no romper el diseño local del sistema, cero costo, cero riesgo) y dejar la Opción B documentada en `mejoras-futuras.md` como upgrade pago, para ofrecerla el día que el cliente realmente lo necesite (le llegue la notificación de SIFEN por Marandu, o decida que quiere facturar desde el mismo sistema). Esto evita construir una dependencia de internet antes de saber si el cliente puede o quiere asumirla.
+
+
 ## Fuentes consultadas (31/08/2026)
 
 - [Facturación Electrónica en Paraguay 2026: Nuevos Obligados, Calendario de la DNIT — Avanzia Legal](https://www.avanzialegal.com/blog/factura-electronica-sifen-2026-nuevos-obligados-calendario-dnit)

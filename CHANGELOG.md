@@ -14,6 +14,19 @@ repasar rápido qué se hizo sin tener que leer diffs.
 
 ## Sin publicar (versión de trabajo actual: 2.8-SNAPSHOT)
 
+### 07/09/2026 — ADR de facturación: costo y la restricción de que el programa es local
+Adenda al ADR-001 (`docs/adr/ADR-001-facturacion-electronica.md`), sin
+tocar código todavía. Quedó documentado: cuánto cuesta cada opción (A
+gratis, B con costo recurrente a partir de cierto volumen que hay que
+decidir quién paga, C sin costo de terceros pero con mucho más tiempo de
+desarrollo), y que emitir factura (Opciones B o C) no obliga a que TODO
+el programa dependa de internet — sólo el momento puntual de "Emitir
+factura" necesitaría conexión, el resto sigue 100% local como hoy. Falta
+un solo dato para cerrar la decisión: si la computadora del gimnasio
+puede conectarse a internet aunque sea de vez en cuando, o si el lugar
+no tiene forma de conectarse nunca (en ese caso la Opción A es la única
+viable).
+
 ### 31/08/2026 — Contraseña olvidada, y cambiarla sabiendo la actual
 Panel de control y Reportes piden una contraseña, pero hasta ahora no
 había forma de cambiarla ni de recuperarla si se olvidaba — quedaba
